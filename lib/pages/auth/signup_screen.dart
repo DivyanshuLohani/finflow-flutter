@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/app_colors.dart';
+import '../../widgets/custom_input_field.dart';
+import '../pin/set_pin_screen.dart';
+import 'login_screen.dart';
+
+class SignupScreen extends StatefulWidget {
+  const SignupScreen({super.key});
+
+  @override
+  State<SignupScreen> createState() => _SignupScreenState();
+}
+
+class _SignupScreenState extends State<SignupScreen> {
+  bool obscurePass = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(height: 50),
+
+              Image.asset("assets/images/logo.png", height: 60),
+
+              const SizedBox(height: 16),
+              const Text(
+                "Create Account",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+
+              const SizedBox(height: 40),
+
+              const CustomInputField(
+                hint: "Username",
+                icon: Icons.person_outline,
+              ),
+              const SizedBox(height: 16),
+
+              const CustomInputField(
+                hint: "Email Address",
+                icon: Icons.email_outlined,
+              ),
+              const SizedBox(height: 16),
+
+              CustomInputField(
+                hint: "Password",
+                icon: Icons.lock_outline,
+                obscure: obscurePass,
+                onToggleVisibility: () =>
+                    setState(() => obscurePass = !obscurePass),
+              ),
+
+              const SizedBox(height: 24),
+
+              GestureDetector(
+                onTap: () {
+                  // TODO: validate + store account
+                  // Go to Set PIN Screen
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SetPinScreen()),
+                  );
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    color: AppColors.accent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    "SIGN UP",
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Already have an account?",
+                    style: TextStyle(color: Colors.white60),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      );
+                    },
+                    child: const Text(
+                      " Login here",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 40),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
