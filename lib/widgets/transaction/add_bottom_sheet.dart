@@ -1,15 +1,29 @@
+import 'dart:io';
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:math_expressions/math_expressions.dart';
 
 import '../../theme/app_colors.dart';
 
 Future showAddTransactionSheet(BuildContext context) {
-  return showModalBottomSheet(
+  if (kIsWeb) {
+    return showDialog(
+      context: context,
+      builder: (_) => Dialog(child: const _AddTransactionSheet()),
+    );
+  }
+  if (Platform.isAndroid || Platform.isIOS) {
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const _AddTransactionSheet(),
+    );
+  }
+  return showDialog(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.transparent,
     builder: (_) => const _AddTransactionSheet(),
   );
 }
