@@ -29,12 +29,25 @@ class HomeHeader extends StatelessWidget {
             onTap: () {
               // Navigate to Profile Screen later
             },
-            child: const CircleAvatar(
+            child: CircleAvatar(
               radius: 18,
               backgroundColor: Colors.white24,
-              backgroundImage: AssetImage(
-                "assets/images/avatar.jpg",
-              ), // OR blank
+              child: ClipOval(
+                child: Image.asset(
+                  "assets/images/avatar.jpg",
+                  fit: BoxFit.cover,
+                  width: 36,
+                  height: 36,
+                  errorBuilder: (context, error, stackTrace) {
+                    // Show fallback icon when asset is missing
+                    return const Icon(
+                      Icons.person,
+                      size: 20,
+                      color: Colors.white,
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ],

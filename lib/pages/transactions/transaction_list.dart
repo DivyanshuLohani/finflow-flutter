@@ -10,6 +10,8 @@ class TransactionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -17,19 +19,31 @@ class TransactionsPage extends StatelessWidget {
         elevation: 0,
         title: Text(
           "Transactions",
-          style: Theme.of(context).textTheme.bodyLarge,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        child: ListView.builder(
-          itemCount: transactions.length,
-          itemBuilder: (_, i) {
-            final t = transactions[i];
-            return TransactionTile(transactionItem: t);
-          },
-        ),
-      ),
+      body: transactions.isEmpty
+          ? Center(
+              child: Text(
+                "No transactions yet",
+                style: TextStyle(
+                  color: cs.onSurface.withOpacity(0.65),
+                  fontSize: 15,
+                ),
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 12,
+              ).copyWith(bottom: 80),
+              physics: const BouncingScrollPhysics(),
+              itemCount: transactions.length,
+              itemBuilder: (_, index) {
+                final t = transactions[index];
+                return TransactionTile(transactionItem: t);
+              },
+            ),
     );
   }
 }

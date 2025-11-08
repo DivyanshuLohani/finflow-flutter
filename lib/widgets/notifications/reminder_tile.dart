@@ -29,14 +29,16 @@ class ReminderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final cs = Theme.of(context).colorScheme;
+    final textColor = cs.onSurface;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: theme.cardColor.withOpacity(0.5),
+        color: cs.primary.withOpacity(0.06),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.dividerColor),
+        border: Border.all(color: cs.primary.withOpacity(0.08)),
       ),
       child: Row(
         children: [
@@ -45,10 +47,10 @@ class ReminderTile extends StatelessWidget {
             height: 44,
             width: 44,
             decoration: BoxDecoration(
-              color: theme.cardColor,
+              color: cs.primary.withOpacity(0.12),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: theme.colorScheme.onSurface, size: 22),
+            child: Icon(icon, color: textColor, size: 22),
           ),
 
           const SizedBox(width: 12),
@@ -60,7 +62,8 @@ class ReminderTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: theme.textTheme.bodyLarge?.copyWith(
+                  style: TextStyle(
+                    color: textColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -68,7 +71,10 @@ class ReminderTile extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   message,
-                  style: theme.textTheme.bodyMedium?.copyWith(fontSize: 13),
+                  style: TextStyle(
+                    color: textColor.withOpacity(0.80),
+                    fontSize: 13,
+                  ),
                 ),
               ],
             ),
@@ -82,14 +88,17 @@ class ReminderTile extends StatelessWidget {
             children: [
               Text(
                 _formatTime(time),
-                style: theme.textTheme.bodyMedium?.copyWith(fontSize: 12),
+                style: TextStyle(
+                  color: textColor.withOpacity(0.75),
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 6),
               GestureDetector(
                 onTap: onMore,
                 child: Icon(
                   Icons.more_horiz,
-                  color: theme.textTheme.bodyMedium?.color,
+                  color: textColor.withOpacity(0.75),
                   size: 20,
                 ),
               ),

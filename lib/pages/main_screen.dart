@@ -1,4 +1,5 @@
 import 'package:fin_flow/pages/notifications/reminder_page.dart';
+import 'package:fin_flow/pages/settings/settings_page.dart';
 import 'package:fin_flow/pages/transactions/transaction_list.dart';
 import 'package:flutter/material.dart';
 
@@ -64,7 +65,7 @@ class _MainScreenState extends State<MainScreen> {
       const HomePage(),
       TransactionsPage(transactions: sampleTransactions),
       RemindersPage(),
-      // SettingsPage(),
+      SettingsPage(),
     ];
     return Scaffold(
       body: _pages[_currentIndex],

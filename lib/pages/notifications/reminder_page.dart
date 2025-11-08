@@ -29,7 +29,7 @@ class RemindersPage extends StatelessWidget {
         elevation: 0,
         title: Text(
           "Reminders & Notifications",
-          style: Theme.of(context).textTheme.bodyLarge,
+          style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       body: ListView.builder(
@@ -42,9 +42,6 @@ class RemindersPage extends StatelessWidget {
             message: r["message"] as String,
             time: r["time"] as DateTime,
             icon: r["icon"] as IconData,
-            onMore: () {
-              // open actions (snooze/delete/edit reminder)
-            },
           );
         },
       ),

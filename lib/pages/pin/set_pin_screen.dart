@@ -4,7 +4,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
 class SetPinScreen extends StatefulWidget {
-  const SetPinScreen({super.key});
+  final bool isChangingPin;
+  const SetPinScreen({super.key, this.isChangingPin = false});
 
   @override
   State<SetPinScreen> createState() => _SetPinScreenState();
@@ -58,10 +59,14 @@ class _SetPinScreenState extends State<SetPinScreen> {
   Future<void> savePin(String p) async {
     await storage.write(key: 'user_pin', value: p);
     SharedAppData.setValue(context, "pin_enabled", true);
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const MainScreen()),
-    );
+    if (widget.isChangingPin) {
+      Navigator.pop(context); // return to Settings
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const MainScreen()),
+      );
+    }
   }
 
   void onBackspace() {
@@ -80,7 +85,9 @@ class _SetPinScreenState extends State<SetPinScreen> {
           children: [
             Text(
               confirmedPin == null ? "Create a PIN" : "Confirm PIN",
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 22),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(fontSize: 22),
             ),
             const SizedBox(height: 24),
 

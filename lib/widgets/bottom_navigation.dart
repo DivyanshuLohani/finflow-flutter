@@ -1,4 +1,5 @@
-import 'package:fin_flow/theme/app_colors.dart';
+import 'dart:ui';
+
 import 'package:fin_flow/widgets/transaction/add_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 
@@ -14,35 +15,47 @@ class BottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BottomAppBar(
-      shape: const CircularNotchedRectangle(),
-      notchMargin: 8,
-      color: Theme.of(context).scaffoldBackgroundColor,
-      elevation: 3,
-      child: SizedBox(
-        height: 60,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _navIcon(Icons.home, 0),
-            _navIcon(Icons.check_box_outlined, 1),
-            const SizedBox(width: 48),
-            _navIcon(Icons.notifications_none, 2),
-            _navIcon(Icons.settings, 3),
-          ],
+    final theme = Theme.of(context);
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        topLeft: Radius.circular(22),
+        topRight: Radius.circular(22),
+      ),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: BottomAppBar(
+          color: theme.cardColor.withOpacity(0.35),
+          elevation: 10,
+          child: SizedBox(
+            height: 60,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _navIcon(Icons.home, 0, context),
+                _navIcon(Icons.check_box_outlined, 1, context),
+                const SizedBox(width: 48), // FAB gap remains
+                _navIcon(Icons.notifications_none, 2, context),
+                _navIcon(Icons.settings, 3, context),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _navIcon(IconData icon, int index) {
+  Widget _navIcon(IconData icon, int index, BuildContext context) {
+    final theme = Theme.of(context);
     final isSelected = currentIndex == index;
     return GestureDetector(
       onTap: () => onTabChange(index),
       child: Icon(
         icon,
         size: 26,
-        color: isSelected ? AppColors.accent : Colors.grey.withOpacity(0.7),
+        color: isSelected
+            ? theme.colorScheme.primary
+            : theme.colorScheme.onSurface.withOpacity(0.55),
       ),
     );
   }
