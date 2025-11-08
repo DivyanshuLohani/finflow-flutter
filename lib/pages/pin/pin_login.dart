@@ -1,10 +1,8 @@
+import 'package:fin_flow/pages/main_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
-
-import '../../theme/app_colors.dart';
-import '../home_page.dart';
 
 class PinUnlockScreen extends StatefulWidget {
   const PinUnlockScreen({super.key});
@@ -101,7 +99,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen>
   void _unlock() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomePage()),
+      MaterialPageRoute(builder: (_) => const MainScreen()),
     );
   }
 
@@ -141,7 +139,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen>
   Widget build(BuildContext context) {
     if (!showPinUI) {
       return Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: const Center(
           child: CircularProgressIndicator(color: Colors.white70),
         ),
@@ -151,7 +149,7 @@ class _PinUnlockScreenState extends State<PinUnlockScreen>
     final baseColor = Colors.white.withOpacity(0.4);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -165,20 +163,19 @@ class _PinUnlockScreenState extends State<PinUnlockScreen>
 
                   const SizedBox(height: 18),
 
-                  const Text(
+                  Text(
                     "Unlock to Continue",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
 
                   const SizedBox(height: 8),
 
-                  const Text(
+                  Text(
                     "Enter your PIN",
-                    style: TextStyle(color: Colors.white54, fontSize: 14),
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
 
                   const SizedBox(height: 32),
@@ -198,7 +195,9 @@ class _PinUnlockScreenState extends State<PinUnlockScreen>
                             width: 18,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: filled ? Colors.white : Colors.white24,
+                              color: filled
+                                  ? Theme.of(context).colorScheme.primary
+                                  : Theme.of(context).disabledColor,
                             ),
                           );
                         }),
@@ -221,47 +220,46 @@ class _PinUnlockScreenState extends State<PinUnlockScreen>
 
   Widget _buildGoogleStyleKeypad() {
     Widget key(int number) => Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => press(number),
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            height: 50,
-            alignment: Alignment.center,
-            child: Text(
-              "$number",
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 32,
-                fontWeight: FontWeight.w400,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: () => press(number),
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                height: 50,
+                alignment: Alignment.center,
+                child: Text(
+                  "$number",
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w400,
+                      ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
     Widget empty() => const Expanded(child: SizedBox());
 
     Widget backspace() => Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: back,
-          borderRadius: BorderRadius.circular(8),
-          child: Container(
-            height: 85,
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.backspace_outlined,
-              color: Colors.white70,
-              size: 26,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: back,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                height: 85,
+                alignment: Alignment.center,
+                child: Icon(
+                  Icons.backspace_outlined,
+                  color: Theme.of(context).textTheme.bodyMedium?.color,
+                  size: 26,
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
+        );
 
     return Column(
       children: [

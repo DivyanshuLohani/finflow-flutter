@@ -5,6 +5,8 @@ class CustomInputField extends StatelessWidget {
   final IconData icon;
   final bool obscure;
   final VoidCallback? onToggleVisibility;
+  final TextEditingController? controller;
+  final TextInputType? textInputType;
 
   const CustomInputField({
     super.key,
@@ -12,6 +14,8 @@ class CustomInputField extends StatelessWidget {
     required this.icon,
     this.obscure = false,
     this.onToggleVisibility,
+    this.controller,
+    this.textInputType,
   });
 
   @override
@@ -30,6 +34,8 @@ class CustomInputField extends StatelessWidget {
             child: TextField(
               obscureText: obscure,
               style: const TextStyle(color: Colors.white),
+              controller: controller,
+              keyboardType: textInputType,
               decoration: InputDecoration(
                 hintText: hint,
                 hintStyle: const TextStyle(color: Colors.white38),

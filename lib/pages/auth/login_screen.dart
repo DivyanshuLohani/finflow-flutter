@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
-import '../../theme/app_colors.dart';
 import '../../widgets/custom_input_field.dart';
 import 'signup_screen.dart';
 
@@ -18,7 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -30,13 +29,12 @@ class _LoginScreenState extends State<LoginScreen> {
               // Logo + Title
               Image.asset("assets/images/logo.png", height: 60),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 "FinFlow",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w600,
+                    ),
               ),
 
               const SizedBox(height: 40),
@@ -66,38 +64,37 @@ class _LoginScreenState extends State<LoginScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.accent,
+                    color: Theme.of(context).colorScheme.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: const Text(
+                  child: Text(
                     "LOGIN",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ),
               ),
 
               const SizedBox(height: 14),
-              const Text(
+              Text(
                 "FORGOT PASSWORD",
-                style: TextStyle(color: Colors.white38, fontSize: 12),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12),
               ),
 
               const SizedBox(height: 24),
 
               // Divider
               Row(
-                children: const [
-                  Expanded(child: Divider(color: Colors.white24)),
+                children: [
+                  Expanded(child: Divider(color: Theme.of(context).dividerColor)),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text("Or", style: TextStyle(color: Colors.white54)),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text("Or", style: Theme.of(context).textTheme.bodyMedium),
                   ),
-                  Expanded(child: Divider(color: Colors.white24)),
+                  Expanded(child: Divider(color: Theme.of(context).dividerColor)),
                 ],
               ),
 
@@ -115,9 +112,9 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     "Don’t have an account?",
-                    style: TextStyle(color: Colors.white60),
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   GestureDetector(
                     onTap: () {
@@ -126,12 +123,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         MaterialPageRoute(builder: (_) => const SignupScreen()),
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       " Register here",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w500,
+                          ),
                     ),
                   ),
                 ],
@@ -155,14 +151,14 @@ class _LoginScreenState extends State<LoginScreen> {
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           SvgPicture.asset(icon, height: 18),
           const SizedBox(width: 12),
-          Text(text, style: const TextStyle(color: Colors.white)),
+          Text(text, style: Theme.of(context).textTheme.bodyLarge),
         ],
       ),
     );

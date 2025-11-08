@@ -1,20 +1,21 @@
+import 'package:fin_flow/theme/app_colors.dart';
 import 'package:fin_flow/widgets/transaction/add_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 
-class BottomNavigation extends StatefulWidget {
-  const BottomNavigation({super.key});
+class BottomNavigation extends StatelessWidget {
+  final int currentIndex;
+  final Function(int) onTabChange;
 
-  @override
-  State<BottomNavigation> createState() => _BottomNavigationState();
-}
-
-class _BottomNavigationState extends State<BottomNavigation> {
-  int _currentIndex = 0;
+  const BottomNavigation({
+    super.key,
+    required this.currentIndex,
+    required this.onTabChange,
+  });
 
   @override
   Widget build(BuildContext context) {
     return BottomAppBar(
-      shape: const CircularNotchedRectangle(), // notch shape for FAB
+      shape: const CircularNotchedRectangle(),
       notchMargin: 8,
       color: Theme.of(context).scaffoldBackgroundColor,
       elevation: 3,
@@ -25,9 +26,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
           children: [
             _navIcon(Icons.home, 0),
             _navIcon(Icons.check_box_outlined, 1),
-
-            const SizedBox(width: 48), // space under FAB
-
+            const SizedBox(width: 48),
             _navIcon(Icons.notifications_none, 2),
             _navIcon(Icons.settings, 3),
           ],
@@ -37,13 +36,13 @@ class _BottomNavigationState extends State<BottomNavigation> {
   }
 
   Widget _navIcon(IconData icon, int index) {
-    final isSelected = _currentIndex == index;
+    final isSelected = currentIndex == index;
     return GestureDetector(
-      onTap: () => setState(() => _currentIndex = index),
+      onTap: () => onTabChange(index),
       child: Icon(
         icon,
         size: 26,
-        color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.7),
+        color: isSelected ? AppColors.accent : Colors.grey.withOpacity(0.7),
       ),
     );
   }

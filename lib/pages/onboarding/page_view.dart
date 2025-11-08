@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../models/onboarding.dart';
-import '../../theme/app_colors.dart';
 // import '../auth/login_screen.dart';
 // import 'onboarding_model.dart';
 import '../auth/login_screen.dart';
@@ -53,7 +52,7 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           children: [
@@ -75,7 +74,9 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
                   height: 8,
                   width: pageIndex == i ? 26 : 8,
                   decoration: BoxDecoration(
-                    color: pageIndex == i ? AppColors.accent : Colors.white24,
+                    color: pageIndex == i
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).disabledColor,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 );
@@ -92,16 +93,16 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.accent,
+                    color: Theme.of(context).colorScheme.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     pageIndex == pages.length - 1 ? "Get Started" : "Next",
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
                 ),
               ),

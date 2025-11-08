@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-
 class QuickActions extends StatelessWidget {
   const QuickActions({super.key});
 
@@ -22,19 +20,16 @@ class QuickActions extends StatelessWidget {
             children: [
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.accent.withOpacity(0.15),
+                  color: Theme.of(context).colorScheme.primary.withOpacity(0.15),
                   shape: BoxShape.circle,
                 ),
                 padding: const EdgeInsets.all(10),
-                child: Icon(a["icon"] as IconData, color: AppColors.accent),
+                child: Icon(a["icon"] as IconData, color: Theme.of(context).colorScheme.primary),
               ),
               const SizedBox(height: 6),
               Text(
                 a["label"] as String,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 13),
               ),
             ],
           );

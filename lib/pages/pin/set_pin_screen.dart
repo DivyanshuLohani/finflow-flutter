@@ -1,9 +1,7 @@
+import 'package:fin_flow/pages/main_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
-
-import '../../theme/app_colors.dart';
-import '../home_page.dart';
 
 class SetPinScreen extends StatefulWidget {
   const SetPinScreen({super.key});
@@ -62,7 +60,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
     SharedAppData.setValue(context, "pin_enabled", true);
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const HomePage()),
+      MaterialPageRoute(builder: (_) => const MainScreen()),
     );
   }
 
@@ -74,17 +72,15 @@ class _SetPinScreenState extends State<SetPinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = Colors.white.withOpacity(0.6);
-
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               confirmedPin == null ? "Create a PIN" : "Confirm PIN",
-              style: const TextStyle(color: Colors.white, fontSize: 22),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 22),
             ),
             const SizedBox(height: 24),
 
@@ -100,7 +96,9 @@ class _SetPinScreenState extends State<SetPinScreen> {
                   width: 16,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: filled ? AppColors.accent : baseColor,
+                    color: filled
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).disabledColor,
                   ),
                 );
               }),
@@ -148,11 +146,11 @@ class _SetPinScreenState extends State<SetPinScreen> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          border: Border.all(color: Colors.white24),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Text(
           "$n",
-          style: const TextStyle(fontSize: 24, color: Colors.white),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 24),
         ),
       ),
     );
@@ -166,9 +164,9 @@ class _SetPinScreenState extends State<SetPinScreen> {
         height: 72,
         width: 72,
         alignment: Alignment.center,
-        child: const Icon(
+        child: Icon(
           Icons.backspace_outlined,
-          color: Colors.white70,
+          color: Theme.of(context).textTheme.bodyMedium?.color,
           size: 26,
         ),
       ),

@@ -14,10 +14,9 @@ class HomeHeader extends StatelessWidget {
             children: [
               Image.asset("assets/images/logo.png", height: 34),
               const SizedBox(width: 10),
-              const Text(
+              Text(
                 "FinFlow",
-                style: TextStyle(
-                  color: Colors.white,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                   fontSize: 22,
                   fontWeight: FontWeight.w600,
                 ),

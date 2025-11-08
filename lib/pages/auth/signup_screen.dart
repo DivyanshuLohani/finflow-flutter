@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
 import '../../widgets/custom_input_field.dart';
 import '../pin/set_pin_screen.dart';
 import 'login_screen.dart';
@@ -17,8 +16,9 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -26,33 +26,26 @@ class _SignupScreenState extends State<SignupScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               const SizedBox(height: 50),
-
               Image.asset("assets/images/logo.png", height: 60),
-
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 "Create Account",
-                style: TextStyle(
-                  color: Colors.white,
+                style: theme.textTheme.bodyLarge?.copyWith(
                   fontSize: 26,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-
               const SizedBox(height: 40),
-
               const CustomInputField(
                 hint: "Username",
                 icon: Icons.person_outline,
               ),
               const SizedBox(height: 16),
-
               const CustomInputField(
                 hint: "Email Address",
                 icon: Icons.email_outlined,
               ),
               const SizedBox(height: 16),
-
               CustomInputField(
                 hint: "Password",
                 icon: Icons.lock_outline,
@@ -60,9 +53,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 onToggleVisibility: () =>
                     setState(() => obscurePass = !obscurePass),
               ),
-
               const SizedBox(height: 24),
-
               GestureDetector(
                 onTap: () {
                   // TODO: validate + store account
@@ -76,25 +67,27 @@ class _SignupScreenState extends State<SignupScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
-                    color: AppColors.accent,
+                    color: theme.colorScheme.primary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: const Text(
+                  child: Text(
                     "SIGN UP",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      color: theme.colorScheme.onPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-
               const SizedBox(height: 30),
-
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     "Already have an account?",
-                    style: TextStyle(color: Colors.white60),
+                    style: theme.textTheme.bodyMedium,
                   ),
                   GestureDetector(
                     onTap: () {
@@ -103,10 +96,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         MaterialPageRoute(builder: (_) => const LoginScreen()),
                       );
                     },
-                    child: const Text(
+                    child: Text(
                       " Login here",
-                      style: TextStyle(
-                        color: Colors.white,
+                      style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
                     ),

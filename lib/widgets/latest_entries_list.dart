@@ -7,30 +7,32 @@ class LatestEntriesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Text(
             "Latest Entries",
-            style: TextStyle(color: Colors.white, fontSize: 18),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontSize: 18),
           ),
         ),
-        SizedBox(height: 12),
-        EntryTile(
+        const SizedBox(height: 12),
+        const EntryTile(
           title: "Food",
           date: "20 Feb 2024",
           amount: "+ \$20",
           payment: "Google Pay",
         ),
-        EntryTile(
+        const EntryTile(
           title: "Uber",
           date: "13 Mar 2024",
           amount: "- \$18",
           payment: "Cash",
         ),
-        EntryTile(
+        const EntryTile(
           title: "Shopping",
           date: "11 Mar 2024",
           amount: "- \$400",

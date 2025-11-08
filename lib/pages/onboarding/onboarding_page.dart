@@ -20,8 +20,7 @@ class OnboardingPage extends StatelessWidget {
           Text(
             data.title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               fontSize: 26,
               fontWeight: FontWeight.w600,
             ),
@@ -32,7 +31,9 @@ class OnboardingPage extends StatelessWidget {
           Text(
             data.subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, fontSize: 16),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(fontSize: 16),
           ),
         ],
       ),

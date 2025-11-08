@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-
 class EntryTile extends StatelessWidget {
   final String title;
   final String date;
@@ -20,24 +18,21 @@ class EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: AppColors.cardActive,
-        child: Icon(Icons.circle, size: 14, color: AppColors.accent),
+        backgroundColor: Theme.of(context).cardColor,
+        child: Icon(Icons.circle, size: 14, color: Theme.of(context).colorScheme.primary),
       ),
-      title: Text(title, style: const TextStyle(color: AppColors.textPrimary)),
+      title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
       subtitle: Text(
         date,
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
       trailing: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Text(amount, style: const TextStyle(color: AppColors.textPrimary)),
+          Text(amount, style: Theme.of(context).textTheme.bodyLarge),
           Text(
             payment,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12),
           ),
         ],
       ),

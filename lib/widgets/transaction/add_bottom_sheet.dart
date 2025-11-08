@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:math_expressions/math_expressions.dart';
 
 import '../../theme/app_colors.dart';
+import '../date_picker.dart';
 
 Future showAddTransactionSheet(BuildContext context) {
   if (kIsWeb) {
@@ -41,14 +42,35 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
   final TextEditingController amountController = TextEditingController();
   final TextEditingController noteController = TextEditingController();
 
-  final categories = [
-    {"label": "Food", "icon": Icons.fastfood},
-    {"label": "Travel", "icon": Icons.directions_car},
-    {"label": "Shopping", "icon": Icons.shopping_bag},
-    {"label": "Bills", "icon": Icons.receipt_long},
-    {"label": "Salary", "icon": Icons.payments},
-    {"label": "Other", "icon": Icons.more_horiz},
-  ];
+  DateTime selectedDate = DateTime.now();
+
+  String get _selectedDateFormatted {
+    return "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+  }
+
+  void _pickDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+      builder: (context, child) => Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: const ColorScheme.dark(
+            primary: Color(0xFF4F7CFF),
+            surface: Color(0xFF1B1E27),
+          ),
+        ),
+        child: child!,
+      ),
+    );
+
+    if (picked != null) {
+      setState(() => selectedDate = picked);
+    }
+  }
+
+  final categories = ["Food", "Travel", "Shopping", "Bills", "Salary", "Other"];
 
   double evaluateExpression(String input) {
     try {
@@ -99,6 +121,12 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
                 ),
 
                 const SizedBox(height: 20),
+                WeekDatePicker(
+                  initialDate: selectedDate,
+                  onDateSelected: (d) => setState(() => selectedDate = d),
+                ),
+
+                const SizedBox(height: 24),
 
                 // amount field
                 TextField(
@@ -122,65 +150,36 @@ class _AddTransactionSheetState extends State<_AddTransactionSheet> {
                     style: const TextStyle(color: Colors.white54, fontSize: 14),
                   ),
 
-                const SizedBox(height: 20),
-
-                // categories
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: categories.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          mainAxisSpacing: 14,
-                          crossAxisSpacing: 14,
-                          childAspectRatio: 0.8,
-                        ),
-                    itemBuilder: (_, i) {
-                      final c = categories[i];
-                      final active = selectedCategory == c["label"];
-
+                const SizedBox(height: 8),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: categories.map((c) {
+                      final active = selectedCategory == c;
                       return GestureDetector(
-                        onTap: () => setState(
-                          () => selectedCategory = c["label"] as String,
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              height: 46,
-                              width: 46,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: active
-                                    ? AppColors.accent
-                                    : Colors.white.withOpacity(0.12),
-                                border: Border.all(
-                                  color: active ? Colors.white : Colors.white24,
-                                  width: 1.2,
-                                ),
-                              ),
-                              child: Icon(
-                                c["icon"] as IconData,
-                                size: 22,
-                                color: Colors.white,
-                              ),
+                        onTap: () => setState(() => selectedCategory = c),
+                        child: Container(
+                          margin: const EdgeInsets.only(right: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            color: active
+                                ? AppColors.accent
+                                : Colors.white.withOpacity(0.08),
+                          ),
+                          child: Text(
+                            c,
+                            style: TextStyle(
+                              color: active ? Colors.white : Colors.white70,
+                              fontWeight: FontWeight.w500,
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              c["label"] as String,
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 12,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
+                          ),
                         ),
                       );
-                    },
+                    }).toList(),
                   ),
                 ),
 
