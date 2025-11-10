@@ -1,4 +1,6 @@
+import 'package:fin_flow/database/dao/daos.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'entry_tile.dart';
 
@@ -7,6 +9,8 @@ class LatestEntriesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dao = context.watch<FinTransactionDao>();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -20,23 +24,39 @@ class LatestEntriesList extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const EntryTile(
-          title: "Food",
-          date: "20 Feb 2024",
-          amount: "+ \$20",
-          payment: "Google Pay",
-        ),
-        const EntryTile(
-          title: "Uber",
-          date: "13 Mar 2024",
-          amount: "- \$18",
-          payment: "Cash",
-        ),
-        const EntryTile(
-          title: "Shopping",
-          date: "11 Mar 2024",
-          amount: "- \$400",
-          payment: "Paytm",
+
+        StreamBuilder(
+          stream: dao.watchAllWithCategory(),
+          builder: (context, snapshot) {
+            if (!snapshot.hasData) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 40),
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              );
+            }
+
+            final list = snapshot.data!;
+            if (list.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Center(
+                  child: Text(
+                    "No entries yet",
+                    style: TextStyle(color: Colors.white54, fontSize: 14),
+                  ),
+                ),
+              );
+            }
+
+            // Take latest 5 only
+            final recent = list.take(5).toList();
+
+            return Column(
+              children: recent
+                  .map((row) => EntryTile(transaction: row))
+                  .toList(),
+            );
+          },
         ),
       ],
     );

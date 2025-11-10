@@ -1,13 +1,15 @@
 import 'dart:ui';
+
+import 'package:fin_flow/database/dao/daos.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../models/transaction_item.dart';
+
 import '../../theme/app_colors.dart';
 import '../../widgets/custom_input_field.dart';
 
 class EditTransactionDialog extends StatefulWidget {
-  final TransactionItem transaction;
-  final Function(TransactionItem updated)? onSave;
+  final TransactionWithCategory transaction;
+  final Function(TransactionWithCategory updated)? onSave;
 
   const EditTransactionDialog({
     super.key,
@@ -40,12 +42,13 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
   @override
   void initState() {
     super.initState();
-    titleCtrl = TextEditingController(text: widget.transaction.title);
-    amountCtrl = TextEditingController(text: widget.transaction.amount.toString());
-    paymentCtrl = TextEditingController(text: widget.transaction.paymentMethod);
-    selectedCategory = widget.transaction.category;
-    isExpense = widget.transaction.isExpense;
-    selectedDate = widget.transaction.date;
+    amountCtrl = TextEditingController(
+      text: widget.transaction.tx.amount.toString(),
+    );
+    // paymentCtrl = TextEditingController(text: widget.transaction.);
+    selectedCategory = widget.transaction.category.id;
+    isExpense = widget.transaction.tx.type == "EXPENSE";
+    selectedDate = widget.transaction.tx.date;
   }
 
   void _pickDate() async {
@@ -65,16 +68,16 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
   }
 
   void _save() {
-    final updated = TransactionItem(
-      title: titleCtrl.text.trim(),
-      date: selectedDate,
-      amount: double.tryParse(amountCtrl.text) ?? widget.transaction.amount,
-      category: selectedCategory,
-      paymentMethod: paymentCtrl.text.trim(),
-      isExpense: isExpense,
-    );
-    Navigator.pop(context);
-    widget.onSave?.call(updated);
+    // final updated = TransactionItem(
+    //   title: titleCtrl.text.trim(),
+    //   date: selectedDate,
+    //   amount: double.tryParse(amountCtrl.text) ?? widget.transaction.amount,
+    //   category: selectedCategory,
+    //   paymentMethod: paymentCtrl.text.trim(),
+    //   isExpense: isExpense,
+    // );
+    // Navigator.pop(context);
+    // widget.onSave?.call(updated);
   }
 
   @override
@@ -98,7 +101,6 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-
                   // Top close & title
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -106,7 +108,11 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
                       const SizedBox(width: 40),
                       const Text(
                         "Edit Transaction",
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
@@ -144,11 +150,18 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
                             onTap: () => setState(() => selectedCategory = c),
                             child: Container(
                               margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(30),
-                                color: active ? AppColors.accent : Colors.white.withOpacity(0.10),
-                                border: Border.all(color: active ? Colors.white : Colors.white24),
+                                color: active
+                                    ? AppColors.accent
+                                    : Colors.white.withOpacity(0.10),
+                                border: Border.all(
+                                  color: active ? Colors.white : Colors.white24,
+                                ),
                               ),
                               child: Text(
                                 c,
@@ -176,7 +189,10 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
                   GestureDetector(
                     onTap: _pickDate,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white24),
@@ -184,7 +200,11 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today, color: Colors.white54, size: 20),
+                          const Icon(
+                            Icons.calendar_today,
+                            color: Colors.white54,
+                            size: 20,
+                          ),
                           const SizedBox(width: 10),
                           Text(
                             DateFormat("d MMM yyyy").format(selectedDate),
@@ -210,7 +230,11 @@ class _EditTransactionDialogState extends State<EditTransactionDialog> {
                       alignment: Alignment.center,
                       child: const Text(
                         "SAVE",
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),

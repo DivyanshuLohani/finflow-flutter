@@ -7,6 +7,7 @@ class CustomInputField extends StatelessWidget {
   final VoidCallback? onToggleVisibility;
   final TextEditingController? controller;
   final TextInputType? textInputType;
+  final String? Function(String?)? validator;
 
   const CustomInputField({
     super.key,
@@ -16,6 +17,7 @@ class CustomInputField extends StatelessWidget {
     this.onToggleVisibility,
     this.controller,
     this.textInputType,
+    this.validator,
   });
 
   @override

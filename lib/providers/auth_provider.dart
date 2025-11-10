@@ -1,0 +1,48 @@
+import 'package:flutter/foundation.dart';
+
+import '../services/auth_service.dart';
+
+class AuthProvider extends ChangeNotifier {
+  final AuthService _authService;
+
+  bool _isLoggedIn = false;
+  bool get isLoggedIn => _isLoggedIn;
+
+  AuthProvider(this._authService) {
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    _isLoggedIn = await _authService.isLoggedIn();
+    notifyListeners();
+  }
+
+  Future<bool> signInWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final success = await _authService.loginWithEmail(
+      email: email,
+      password: password,
+    );
+    _isLoggedIn = success;
+    notifyListeners();
+    return success;
+  }
+
+  Future<bool> signInWithGoogle() async {
+    final success = await _authService.signInWithGoogle();
+    _isLoggedIn = success;
+    notifyListeners();
+    return success;
+  }
+
+  Future<void> logout() async {
+    await _authService.logout();
+    _isLoggedIn = false;
+    notifyListeners();
+  }
+
+  /// Load JWT directly if needed by network layer
+  Future<String?> getJwt() => _authService.loadJwt();
+}

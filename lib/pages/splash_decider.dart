@@ -3,7 +3,6 @@ import 'package:fin_flow/pages/pin/set_pin_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../theme/app_colors.dart';
 import 'onboarding/page_view.dart';
 
 class SplashDecider extends StatefulWidget {
@@ -25,7 +24,7 @@ class _SplashDeciderState extends State<SplashDecider> {
   Future<void> _decideRoute() async {
     await Future.delayed(const Duration(milliseconds: 900)); // splash timing
 
-    final token = "hello"; //await storage.read(key: 'auth_token');
+    final token = await storage.read(key: 'auth_token');
     final isPinSet = SharedAppData.getValue(context, "pin_enabled", () {
       return false;
     });

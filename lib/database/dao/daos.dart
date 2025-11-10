@@ -1,0 +1,339 @@
+import 'package:drift/drift.dart';
+
+import '../app_database.dart';
+
+part 'daos.g.dart';
+
+@DriftAccessor(tables: [Category])
+class CategoryDao extends DatabaseAccessor<AppDatabase>
+    with _$CategoryDaoMixin {
+  CategoryDao(AppDatabase db) : super(db);
+
+  // Get all categories
+  Future<List<CategoryData>> getAllCategories() => select(category).get();
+
+  // Watch all categories
+  Stream<List<CategoryData>> watchAll() =>
+      (select(category)
+            ..where((c) => c.isDeleted.equals(false))
+            ..orderBy([(c) => OrderingTerm.asc(c.name)]))
+          .watch();
+  // Get categories by user
+  Future<List<CategoryData>> getCategoriesByUser(String userId) {
+    return (select(category)..where((c) => c.userId.equals(userId))).get();
+  }
+
+  // Get unsynced categories
+  Future<List<CategoryData>> getUnsyncedCategories() {
+    return (select(category)..where((c) => c.isSynced.equals(false))).get();
+  }
+
+  // Get category by id
+  Future<CategoryData?> getCategoryById(String id) {
+    return (select(category)..where((c) => c.id.equals(id))).getSingleOrNull();
+  }
+
+  // Get special categories
+  Future<List<CategoryData>> getSpecialCategories(String userId) {
+    return (select(
+      category,
+    )..where((c) => c.userId.equals(userId) & c.special.equals(true))).get();
+  }
+
+  // Insert or update category
+  Future<void> upsertCategory(CategoryCompanion entry) {
+    return into(category).insertOnConflictUpdate(entry);
+  }
+
+  // Insert multiple categories
+  Future<void> insertCategories(List<CategoryCompanion> entries) async {
+    await batch((batch) {
+      batch.insertAllOnConflictUpdate(category, entries);
+    });
+  }
+
+  // Update category
+  Future<bool> updateCategory(CategoryCompanion entry) {
+    return update(category).replace(entry);
+  }
+
+  // Mark as unsynced
+  Future<void> markAsUnsynced(String id) {
+    return (update(category)..where((c) => c.id.equals(id))).write(
+      const CategoryCompanion(isSynced: Value(false)),
+    );
+  }
+
+  // Mark as synced
+  Future<void> markAsSynced(String id) {
+    return (update(category)..where((c) => c.id.equals(id))).write(
+      const CategoryCompanion(isSynced: Value(true)),
+    );
+  }
+
+  // Delete category
+  Future<int> deleteCategory(String id) {
+    return (delete(category)..where((c) => c.id.equals(id))).go();
+  }
+
+  // Watch all categories
+  Stream<List<CategoryData>> watchCategories() => select(category).watch();
+
+  // Watch categories by user
+  Stream<List<CategoryData>> watchCategoriesByUser(String userId) {
+    return (select(category)..where((c) => c.userId.equals(userId))).watch();
+  }
+}
+
+@DriftAccessor(tables: [FinTransaction])
+class FinTransactionDao extends DatabaseAccessor<AppDatabase>
+    with _$FinTransactionDaoMixin {
+  FinTransactionDao(AppDatabase db) : super(db);
+
+  // Get all transactions (excluding deleted)
+  Future<List<FinTransactionData>> getAllTransactions() {
+    return (select(
+      finTransaction,
+    )..where((t) => t.isDeleted.equals(false))).get();
+  }
+
+  // Get transactions by category
+  Future<List<FinTransactionData>> getTransactionsByCategory(
+    String categoryId,
+  ) {
+    return (select(finTransaction)
+          ..where(
+            (t) => t.categoryId.equals(categoryId) & t.isDeleted.equals(false),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+        .get();
+  }
+
+  // Get transactions by type (INCOME/EXPENSE)
+  Future<List<FinTransactionData>> getTransactionsByType(
+    String userId,
+    String type,
+  ) {
+    return (select(finTransaction)
+          ..where(
+            (t) =>
+                t.userId.equals(userId) &
+                t.type.equals(type) &
+                t.isDeleted.equals(false),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+        .get();
+  }
+
+  // Get transactions by date range
+  Future<List<FinTransactionData>> getTransactionsByDateRange(
+    String userId,
+    DateTime start,
+    DateTime end,
+  ) {
+    return (select(finTransaction)
+          ..where(
+            (t) =>
+                t.userId.equals(userId) &
+                t.date.isBiggerOrEqualValue(start) &
+                t.date.isSmallerOrEqualValue(end) &
+                t.isDeleted.equals(false),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+        .get();
+  }
+
+  // Get unsynced transactions
+  Future<List<FinTransactionData>> getUnsyncedTransactions() {
+    return (select(
+      finTransaction,
+    )..where((t) => t.isSynced.equals(false))).get();
+  }
+
+  // Get transaction by id
+  Future<FinTransactionData?> getTransactionById(String id) {
+    return (select(
+      finTransaction,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+  }
+
+  // Insert or update transaction
+  Future<void> upsertTransaction(FinTransactionCompanion entry) {
+    return into(finTransaction).insertOnConflictUpdate(entry);
+  }
+
+  // Insert multiple transactions
+  Future<void> insertTransactions(List<FinTransactionCompanion> entries) async {
+    await batch((batch) {
+      batch.insertAllOnConflictUpdate(finTransaction, entries);
+    });
+  }
+
+  // Update transaction
+  Future<bool> updateTransaction(FinTransactionCompanion entry) {
+    return update(finTransaction).replace(entry);
+  }
+
+  // Soft delete transaction
+  Future<void> softDeleteTransaction(String id) {
+    return (update(finTransaction)..where((t) => t.id.equals(id))).write(
+      FinTransactionCompanion(
+        isDeleted: const Value(true),
+        isSynced: const Value(false),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  // Hard delete transaction
+  Future<int> deleteTransaction(String id) {
+    return (delete(finTransaction)..where((t) => t.id.equals(id))).go();
+  }
+
+  // Mark as unsynced
+  Future<void> markAsUnsynced(String id) {
+    return (update(finTransaction)..where((t) => t.id.equals(id))).write(
+      const FinTransactionCompanion(isSynced: Value(false)),
+    );
+  }
+
+  // Mark as synced
+  Future<void> markAsSynced(String id) {
+    return (update(finTransaction)..where((t) => t.id.equals(id))).write(
+      const FinTransactionCompanion(isSynced: Value(true)),
+    );
+  }
+
+  // Get total income for user
+  Future<double> getTotalIncome() async {
+    final query = selectOnly(finTransaction)
+      ..addColumns([finTransaction.amount.sum()])
+      ..where(
+        finTransaction.type.equals('INCOME') &
+            finTransaction.isDeleted.equals(false),
+      );
+
+    final result = await query.getSingleOrNull();
+    return result?.read(finTransaction.amount.sum()) ?? 0.0;
+  }
+
+  // Get total expense for user
+  Future<double> getTotalExpense() async {
+    final query = selectOnly(finTransaction)
+      ..addColumns([finTransaction.amount.sum()])
+      ..where(
+        finTransaction.type.equals('EXPENSE') &
+            finTransaction.isDeleted.equals(false),
+      );
+
+    final result = await query.getSingleOrNull();
+    return result?.read(finTransaction.amount.sum()) ?? 0.0;
+  }
+
+  Stream<List<TransactionWithCategory>> watchAllWithCategory() {
+    final q =
+        select(finTransaction).join([
+            innerJoin(
+              category,
+              category.id.equalsExp(finTransaction.categoryId),
+            ),
+          ])
+          ..where(finTransaction.isDeleted.equals(false))
+          ..orderBy([OrderingTerm.desc(finTransaction.date)]);
+    return q.watch().map((rows) {
+      return rows
+          .map(
+            (row) => TransactionWithCategory(
+              tx: row.readTable(finTransaction),
+              category: row.readTable(category),
+            ),
+          )
+          .toList();
+    });
+  }
+
+  // 3) Single item with category
+  Future<TransactionWithCategory?> getByIdWithCategory(String id) async {
+    final q =
+        (select(
+          finTransaction,
+        )..where((t) => t.id.equals(id) & t.isDeleted.equals(false))).join([
+          innerJoin(category, category.id.equalsExp(finTransaction.categoryId)),
+        ]);
+
+    final row = await q.getSingleOrNull();
+    if (row == null) return null;
+    return TransactionWithCategory(
+      tx: row.readTable(finTransaction),
+      category: row.readTable(category),
+    );
+  }
+
+  // Watch transactions by category
+  Stream<List<FinTransactionData>> watchTransactionsByCategory(
+    String categoryId,
+  ) {
+    return (select(finTransaction)
+          ..where(
+            (t) => t.categoryId.equals(categoryId) & t.isDeleted.equals(false),
+          )
+          ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+        .watch();
+  }
+
+  Stream<List<FinTransactionData>> watchTransactions() {
+    return (select(finTransaction)
+          ..where((t) => t.isDeleted.equals(false))
+          ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+        .watch();
+  }
+
+  Stream<List<TransactionWithCategory>> watchFiltered({
+    String? type, // "INCOME" or "EXPENSE" or null (no filter)
+    DateTime? start,
+    DateTime? end,
+  }) {
+    final ft = finTransaction;
+    final cat = category;
+
+    final joinQuery = select(
+      ft,
+    ).join([innerJoin(cat, cat.id.equalsExp(ft.categoryId))]);
+
+    joinQuery.where(ft.isDeleted.equals(false));
+
+    if (type != null) joinQuery.where(ft.type.equals(type));
+    if (start != null) joinQuery.where(ft.date.isBiggerOrEqualValue(start));
+    if (end != null) joinQuery.where(ft.date.isSmallerOrEqualValue(end));
+
+    joinQuery.orderBy([OrderingTerm.desc(ft.date)]);
+
+    return joinQuery.watch().map((rows) {
+      return rows
+          .map(
+            (row) => TransactionWithCategory(
+              tx: row.readTable(ft),
+              category: row.readTable(cat),
+            ),
+          )
+          .toList();
+    });
+  }
+
+  Stream<({double income, double expense})> watchSummary() {
+    return watchTransactions()
+        .map((_) async {
+          final income = await getTotalIncome();
+          final expense = await getTotalExpense();
+          return (income: income, expense: expense);
+        })
+        .asyncMap((e) async => await e);
+  }
+}
+
+class TransactionWithCategory {
+  final FinTransactionData tx;
+  final CategoryData category;
+
+  TransactionWithCategory({required this.tx, required this.category});
+}

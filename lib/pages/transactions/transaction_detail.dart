@@ -1,40 +1,28 @@
 import 'dart:ui';
 
+import 'package:fin_flow/database/dao/daos.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
-import '../../models/transaction_item.dart';
 import 'edit_transaction_page.dart';
 
 Future showTransactionDetailSheet(
   BuildContext context,
-  TransactionItem transaction,
-  Function(TransactionItem updated)? onUpdate,
-  Function()? onDelete,
+  TransactionWithCategory transaction,
 ) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _TransactionDetailSheet(
-      transaction: transaction,
-      onUpdate: onUpdate,
-      onDelete: onDelete,
-    ),
+    builder: (_) => _TransactionDetailSheet(transaction: transaction),
   );
 }
 
 class _TransactionDetailSheet extends StatelessWidget {
-  final TransactionItem transaction;
-  final Function(TransactionItem updated)? onUpdate;
-  final Function()? onDelete;
+  final TransactionWithCategory transaction;
 
-  const _TransactionDetailSheet({
-    super.key,
-    required this.transaction,
-    this.onUpdate,
-    this.onDelete,
-  });
+  const _TransactionDetailSheet({super.key, required this.transaction});
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +59,7 @@ class _TransactionDetailSheet extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      transaction.title,
+                      transaction.category.name,
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
@@ -113,9 +101,12 @@ class _TransactionDetailSheet extends StatelessWidget {
 
                   // DELETE ICON
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
+                      final txDao = context.read<FinTransactionDao>();
+                      // Perform soft delete
+                      await txDao.softDeleteTransaction(transaction.tx.id);
+
                       Navigator.pop(context);
-                      onDelete?.call();
                     },
                     child: Container(
                       padding: const EdgeInsets.all(8),
@@ -136,7 +127,7 @@ class _TransactionDetailSheet extends StatelessWidget {
               const SizedBox(height: 4),
 
               Text(
-                "${DateFormat("d MMM yyyy, HH:mm").format(transaction.date)}",
+                DateFormat("d MMM yyyy, HH:mm").format(transaction.tx.date),
                 style: const TextStyle(color: Colors.white54, fontSize: 14),
               ),
 
@@ -144,12 +135,11 @@ class _TransactionDetailSheet extends StatelessWidget {
 
               _infoRow(
                 "Amount",
-                "${transaction.isExpense ? "-" : "+"} ₹${transaction.amount.toStringAsFixed(2)}",
+                "${transaction.tx.type == "EXPENSE" ? "-" : "+"} ₹${transaction.tx.amount.toStringAsFixed(2)}",
               ),
 
-              _infoRow("Category", transaction.category),
-              _infoRow("Payment Method", transaction.paymentMethod),
-
+              // _infoRow("Category", transaction.categoryId),
+              // _infoRow("Payment Method", transaction.paymentMethod),
               const SizedBox(height: 16),
             ],
           ),

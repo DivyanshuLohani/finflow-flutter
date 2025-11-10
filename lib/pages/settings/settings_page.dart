@@ -81,23 +81,23 @@ class SettingsPage extends StatelessWidget {
 
             const SizedBox(height: 26),
 
-            _sectionLabel("Data", context),
-            _settingsItem(
-              Icons.download_outlined,
-              "Export Data",
-              () {},
-              context: context,
-            ),
-            _settingsItem(
-              Icons.delete_outline,
-              "Clear All Data",
-              () {},
-              isDanger: true,
-              context: context,
-            ),
-
-            const SizedBox(height: 26),
-
+            //
+            // _sectionLabel("Data", context),
+            // _settingsItem(
+            //   Icons.download_outlined,
+            //   "Export Data",
+            //   () {},
+            //   context: context,
+            // ),
+            // _settingsItem(
+            //   Icons.delete_outline,
+            //   "Clear All Data",
+            //   () {},
+            //   isDanger: true,
+            //   context: context,
+            // ),
+            //
+            // const SizedBox(height: 26),
             _sectionLabel("About", context),
             _settingsItem(
               Icons.info_outline,
@@ -110,30 +110,6 @@ class SettingsPage extends StatelessWidget {
               "Terms & Policy",
               () {},
               context: context,
-            ),
-
-            const SizedBox(height: 40),
-
-            // Logout
-            GestureDetector(
-              onTap: () {},
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: Colors.red.withOpacity(0.85),
-                ),
-                alignment: Alignment.center,
-                child: const Text(
-                  "LOG OUT",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
             ),
 
             const SizedBox(height: 40),
@@ -155,14 +131,14 @@ class SettingsPage extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                Icons.brightness_6,
+                isDark ? Icons.dark_mode : Icons.light_mode,
                 size: 22,
                 color: Theme.of(context).colorScheme.onSurface,
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
-                  "Dark Mode",
+                  "Theme",
                   style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 15,
@@ -171,6 +147,15 @@ class SettingsPage extends StatelessWidget {
               ),
               Switch(
                 value: isDark,
+                thumbIcon: WidgetStateProperty.resolveWith<Icon?>((
+                  Set<WidgetState> states,
+                ) {
+                  if (themeProv.themeMode == ThemeMode.dark) {
+                    return const Icon(Icons.dark_mode);
+                  }
+                  return const Icon(Icons.light_mode);
+                }),
+                padding: EdgeInsets.all(0),
                 onChanged: (v) => themeProv.toggleTheme(v),
                 activeColor: Theme.of(context).colorScheme.primary,
               ),
