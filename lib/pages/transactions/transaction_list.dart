@@ -41,43 +41,70 @@ class _TransactionsPageState extends State<TransactionsPage> {
         ),
       ),
 
-      body: Expanded(
-        child: StreamBuilder<List<TransactionWithCategory>>(
-          stream: txStream,
-          builder: (context, snapshot) {
-            if (!snapshot.hasData) {
-              return const Center(
-                child: CircularProgressIndicator(strokeWidth: 2),
-              );
-            }
+      body: Column(
+        children: [
+          Expanded(
+            child: StreamBuilder<List<TransactionWithCategory>>(
+              stream: txStream,
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  );
+                }
 
-            final transactions = snapshot.data!;
-            if (transactions.isEmpty) {
-              return const EmptyStateWidget(
-                message: "No transactions found",
-                subMessage:
-                    "When you make a new transaction, it will show up here.",
-                icon: Icons.receipt_long_outlined,
-              );
-            }
+                final transactions = snapshot.data!;
+                if (transactions.isEmpty) {
+                  return const EmptyStateWidget(
+                    message: "No transactions found",
+                    subMessage:
+                        "When you make a new transaction, it will show up here.",
+                    icon: Icons.receipt_long_outlined,
+                  );
+                }
 
-            return RefreshIndicator(
-              onRefresh: () async => syncService.sync(),
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 12,
-                ).copyWith(bottom: 80),
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                itemCount: transactions.length,
-                itemBuilder: (_, index) =>
-                    TransactionTile(transactionItem: transactions[index]),
-              ),
-            );
-          },
-        ),
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    bool success = await syncService.sync();
+                    if (!success) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            "Sync failed. Please check your connection and try again.",
+                            style: TextStyle(
+                              // Use the theme's color for text on an error background
+                              color: Theme.of(context).colorScheme.onError,
+                            ),
+                          ),
+                          // Use the theme's main error color
+                          backgroundColor: Theme.of(context).colorScheme.error,
+                          // Make it "float" to match your glass UI
+                          behavior: SnackBarBehavior.floating,
+
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
+                    ).copyWith(bottom: 80),
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    itemCount: transactions.length,
+                    itemBuilder: (_, index) =>
+                        TransactionTile(transactionItem: transactions[index]),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -8,6 +8,75 @@ import 'package:provider/provider.dart';
 class SummaryCards extends StatelessWidget {
   const SummaryCards({super.key});
 
+  // A small helper class to make the card data type-safe
+  Widget _buildCardContent(
+    BuildContext context,
+    _SummaryCardData item,
+    Color onCardColor,
+    Color iconColor,
+    ThemeData theme,
+  ) {
+    if (!item.isPrimary) {
+      // --- Simple Stat Card (Income/Expense) ---
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Icon(item.icon, color: iconColor, size: 28),
+          const Spacer(),
+          Text(
+            item.title,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: onCardColor.withOpacity(0.75),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            item.amount,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              fontSize: 19,
+              fontWeight: FontWeight.w600,
+              color: onCardColor,
+            ),
+          ),
+        ],
+      );
+    }
+
+    // --- Primary Balance Card (Simplified) ---
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween, // Fills the card
+      children: [
+        // Row for Title and Icon
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              item.title,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: onCardColor.withOpacity(0.75),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            Icon(item.icon, color: iconColor, size: 24),
+          ],
+        ),
+
+        // The main balance amount (made larger to fill space)
+        Text(
+          item.amount,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            fontSize: 24, // Larger font size
+            fontWeight: FontWeight.bold,
+            color: onCardColor,
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -20,39 +89,48 @@ class SummaryCards extends StatelessWidget {
         final expense = snapshot.data?.expense ?? 0.0;
         final remaining = income - expense;
 
+        // Simplified list of card data, no custom colors
         final items = [
-          {
-            "title": "Total Income",
-            "amount": CurrencyFormatter.compact(income),
-            "active": false,
-          },
-          {
-            "title": "Total Expense",
-            "amount": CurrencyFormatter.compact(expense),
-            "active": true,
-          },
-          {
-            "title": "Remaining",
-            "amount": CurrencyFormatter.compact(remaining),
-            "active": false,
-          },
+          _SummaryCardData(
+            title: "Total Income",
+            amount: CurrencyFormatter.compact(income),
+            icon: Icons.add_card_rounded,
+          ),
+          _SummaryCardData(
+            title: "Total Expense",
+            amount: CurrencyFormatter.compact(expense),
+            icon: Icons.receipt_long_rounded,
+          ),
+          _SummaryCardData(
+            title: "Remaining",
+            amount: CurrencyFormatter.compact(remaining),
+            icon: Icons.account_balance_wallet_rounded,
+            isPrimary: true, // This will still use the primary theme color
+          ),
         ];
 
         return SizedBox(
-          height: 150,
+          height: 150, // Height is good
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             separatorBuilder: (_, __) => const SizedBox(width: 14),
             itemCount: items.length,
             itemBuilder: (_, i) {
-              final active = items[i]["active"] as bool;
+              final item = items[i];
+              final active = item.isPrimary;
+
+              // --- REVISED COLOR LOGIC (Theme-based) ---
               final cardColor = active
                   ? theme.colorScheme.primary
-                  : theme.cardColor;
+                  : theme.cardColor.withOpacity(0.5);
               final onCardColor = active
                   ? theme.colorScheme.onPrimary
                   : theme.colorScheme.onSurface;
+
+              // Icon color is now just based on the card's text color
+              final iconColor = onCardColor.withOpacity(0.9);
+              // --- END REVISED COLOR LOGIC ---
 
               return ClipRRect(
                 borderRadius: BorderRadius.circular(18),
@@ -62,33 +140,16 @@ class SummaryCards extends StatelessWidget {
                     width: 150,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: cardColor.withOpacity(active ? 1.0 : 0.5),
+                      color: cardColor, // Use revised color
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: theme.dividerColor, width: 0.8),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Icon(
-                          Icons.account_balance_wallet_rounded,
-                          color: onCardColor.withOpacity(0.9),
-                        ),
-                        Text(
-                          items[i]["title"] as String,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: onCardColor.withOpacity(0.75),
-                          ),
-                        ),
-                        Text(
-                          items[i]["amount"] as String,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w600,
-                            color: onCardColor,
-                          ),
-                        ),
-                      ],
+                    child: _buildCardContent(
+                      context,
+                      item,
+                      onCardColor,
+                      iconColor,
+                      theme,
                     ),
                   ),
                 ),
@@ -99,4 +160,19 @@ class SummaryCards extends StatelessWidget {
       },
     );
   }
+}
+
+/// Simplified helper class
+class _SummaryCardData {
+  final String title;
+  final String amount;
+  final IconData icon;
+  final bool isPrimary;
+
+  _SummaryCardData({
+    required this.title,
+    required this.amount,
+    required this.icon,
+    this.isPrimary = false,
+  });
 }

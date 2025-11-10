@@ -1,14 +1,22 @@
+import 'package:fin_flow/pages/about_app_page.dart';
+import 'package:fin_flow/pages/settings/profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../database/dao/daos.dart';
+import '../../providers/auth_provider.dart';
+import '../../services/csv_service.dart';
 import '../../theme/theme_provider.dart';
 import '../../widgets/verify_current_pin.dart';
+import '../privacy_page.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final userData = context.watch<AuthProvider>().userData;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -20,56 +28,53 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         child: Column(
           children: [
-            // Profile section
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: _glassBoxDecoration(context),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 26,
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withOpacity(0.1),
-                    child: Icon(
-                      Icons.person,
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                      size: 28,
+            // --- 2. WRAPPED PROFILE SECTION ---
+            GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ProfilePage()),
+                );
+              },
+              child: Container(
+                padding: const EdgeInsets.all(18),
+                decoration: _glassBoxDecoration(context),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).colorScheme.primary.withOpacity(0.1),
+                      foregroundImage:
+                          userData != null && userData.image != null
+                          ? NetworkImage(userData.image!)
+                          : null,
+                      child: Icon(Icons.person, size: 38),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      "Your Name",
-                      style: Theme.of(context).textTheme.titleMedium,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        userData != null ? userData.name : "",
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.onSurface.withOpacity(0.6),
-                    size: 18,
-                  ),
-                ],
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withOpacity(0.6),
+                      size: 18,
+                    ),
+                  ],
+                ),
               ),
             ),
 
+            // --- END OF WRAPPED SECTION ---
             const SizedBox(height: 26),
 
             _sectionLabel("Account", context),
-            _settingsItem(
-              Icons.email_outlined,
-              "Change Email",
-              () {},
-              context: context,
-            ),
-            _settingsItem(
-              Icons.lock_outline,
-              "Change Password",
-              () {},
-              context: context,
-            ),
             _settingsItem(Icons.pin, "Change PIN", () {
               showVerifyCurrentPinDialog(context);
             }, context: context),
@@ -81,36 +86,36 @@ class SettingsPage extends StatelessWidget {
 
             const SizedBox(height: 26),
 
-            //
-            // _sectionLabel("Data", context),
-            // _settingsItem(
-            //   Icons.download_outlined,
-            //   "Export Data",
-            //   () {},
-            //   context: context,
-            // ),
-            // _settingsItem(
-            //   Icons.delete_outline,
-            //   "Clear All Data",
-            //   () {},
-            //   isDanger: true,
-            //   context: context,
-            // ),
-            //
-            // const SizedBox(height: 26),
+            _sectionLabel("Data", context),
+            _settingsItem(Icons.download_outlined, "Export Data", () async {
+              // 1. Make the callback async
+              // 2. Get the DAO
+              final txDao = context.read<FinTransactionDao>();
+
+              // 3. Create the service
+              final csvService = CsvExportService(txDao);
+
+              // 4. Call the function
+              // This will open the device's share sheet
+              await csvService.exportTransactionsAsCsv();
+            }, context: context),
+
+            const SizedBox(height: 26),
             _sectionLabel("About", context),
-            _settingsItem(
-              Icons.info_outline,
-              "About App",
-              () {},
-              context: context,
-            ),
-            _settingsItem(
-              Icons.article_outlined,
-              "Terms & Policy",
-              () {},
-              context: context,
-            ),
+            _settingsItem(Icons.info_outline, "About App", () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AboutAppPage()),
+              );
+            }, context: context),
+            _settingsItem(Icons.article_outlined, "Privacy Policy", () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const PrivacyPolicyPage(),
+                ),
+              );
+            }, context: context),
 
             const SizedBox(height: 40),
           ],

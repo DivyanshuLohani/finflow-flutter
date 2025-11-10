@@ -1,9 +1,7 @@
+import 'package:fin_flow/pages/auth/signup_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/onboarding.dart';
-// import '../auth/login_screen.dart';
-// import 'onboarding_model.dart';
-import '../auth/login_screen.dart';
 import 'onboarding_page.dart';
 
 class OnboardingPageView extends StatefulWidget {
@@ -44,7 +42,7 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        MaterialPageRoute(builder: (_) => const SignupScreen()),
       );
     }
   }
@@ -100,9 +98,9 @@ class _OnboardingPageViewState extends State<OnboardingPageView> {
                   child: Text(
                     pageIndex == pages.length - 1 ? "Get Started" : "Next",
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

@@ -32,11 +32,11 @@ class BottomNavigation extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _navIcon(Icons.home, 0, context),
-                _navIcon(Icons.check_box_outlined, 1, context),
+                _navIcon(Icons.home_outlined, Icons.home, 0, context),
+                _navIcon(Icons.check_box_outlined, Icons.check_box, 1, context),
                 const SizedBox(width: 48), // FAB gap remains
-                _navIcon(Icons.notifications_none, 2, context),
-                _navIcon(Icons.settings, 3, context),
+                _navIcon(Icons.category_outlined, Icons.category, 2, context),
+                _navIcon(Icons.settings_outlined, Icons.settings, 3, context),
               ],
             ),
           ),
@@ -45,13 +45,18 @@ class BottomNavigation extends StatelessWidget {
     );
   }
 
-  Widget _navIcon(IconData icon, int index, BuildContext context) {
+  Widget _navIcon(
+    IconData icon,
+    IconData selectedIcon,
+    int index,
+    BuildContext context,
+  ) {
     final theme = Theme.of(context);
     final isSelected = currentIndex == index;
     return GestureDetector(
       onTap: () => onTabChange(index),
       child: Icon(
-        icon,
+        isSelected ? selectedIcon : icon,
         size: 26,
         color: isSelected
             ? theme.colorScheme.primary
@@ -84,10 +89,6 @@ class FLoatingActionAddButton extends StatelessWidget {
           backgroundColor: Theme.of(context).primaryColor,
           onPressed: () async {
             final result = await showAddTransactionSheet(context);
-            if (result != null) {
-              print("NEW TRANSACTION: $result");
-              // TODO: Add to state/database
-            }
           },
           child: const Icon(Icons.add, size: 30),
         ),

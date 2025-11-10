@@ -80,10 +80,9 @@ class _LoginScreenState extends State<LoginScreen> {
             key: _formKey,
             child: Column(
               children: [
-                const SizedBox(height: 60),
-
+                const SizedBox(height: 20),
                 Image.asset("assets/images/logo.png", height: 60),
-                const SizedBox(height: 16),
+                const SizedBox(height: 5),
                 Text(
                   "FinFlow",
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -91,8 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
-                const SizedBox(height: 40),
+                const SizedBox(height: 15),
 
                 CustomInputField(
                   hint: "Email",
@@ -162,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: const Text("FORGOT PASSWORD"),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
 
                 Row(
                   children: [

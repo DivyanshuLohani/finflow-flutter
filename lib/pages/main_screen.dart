@@ -1,4 +1,4 @@
-import 'package:fin_flow/pages/notifications/reminder_page.dart';
+import 'package:fin_flow/pages/cateogry/category_page.dart';
 import 'package:fin_flow/pages/settings/settings_page.dart';
 import 'package:fin_flow/pages/transactions/transaction_list.dart';
 import 'package:flutter/material.dart';
@@ -24,27 +24,48 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
 
     // Optionally run first sync on entry
-    Future.microtask(() {
-      final sync = context.read<SyncService>();
-      sync.sync();
-    });
+    Future.microtask(_syncChanges);
+  }
+
+  Future<void> _syncChanges() async {
+    final sync = context.read<SyncService>();
+    final success = await sync.sync();
+    if (!success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Sync failed. Please check your connection and try again.",
+            style: TextStyle(
+              // Use the theme's color for text on an error background
+              color: Theme.of(context).colorScheme.onError,
+            ),
+          ),
+          // Use the theme's main error color
+          backgroundColor: Theme.of(context).colorScheme.error,
+          // Make it "float" to match your glass UI
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // When the app comes back to foreground → trigger sync
-      final sync = context.read<SyncService>();
-      sync.sync();
+      _syncChanges();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> _pages = [
+    final List<Widget> pages = [
       const HomePage(),
       TransactionsPage(),
-      RemindersPage(),
+      CategoriesPage(),
       SettingsPage(),
     ];
 
@@ -67,7 +88,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             child: SlideTransition(position: slideAnimation, child: child),
           );
         },
-        child: _pages[_currentIndex], // <- this animates when index changes
+        child: pages[_currentIndex], // <- this animates when index changes
       ),
       floatingActionButton: const FLoatingActionAddButton(),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

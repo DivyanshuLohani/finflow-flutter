@@ -138,8 +138,9 @@ class _TransactionDetailSheet extends StatelessWidget {
                 "${transaction.tx.type == "EXPENSE" ? "-" : "+"} ₹${transaction.tx.amount.toStringAsFixed(2)}",
               ),
 
-              // _infoRow("Category", transaction.categoryId),
-              // _infoRow("Payment Method", transaction.paymentMethod),
+              if (transaction.tx.description != null &&
+                  transaction.tx.description!.isNotEmpty)
+                _infoRow("Note", transaction.tx.description!),
               const SizedBox(height: 16),
             ],
           ),

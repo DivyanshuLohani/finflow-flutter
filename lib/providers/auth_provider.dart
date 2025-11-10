@@ -4,6 +4,9 @@ import '../services/auth_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService;
+  UserData? _userData;
+
+  UserData? get userData => _userData;
 
   bool _isLoggedIn = false;
   bool get isLoggedIn => _isLoggedIn;
@@ -14,6 +17,8 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _initialize() async {
     _isLoggedIn = await _authService.isLoggedIn();
+    _userData = await _authService.loadUserData();
+
     notifyListeners();
   }
 
@@ -26,6 +31,8 @@ class AuthProvider extends ChangeNotifier {
       password: password,
     );
     _isLoggedIn = success;
+    _userData = await _authService.loadUserData();
+
     notifyListeners();
     return success;
   }
@@ -33,6 +40,8 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> signInWithGoogle() async {
     final success = await _authService.signInWithGoogle();
     _isLoggedIn = success;
+    _userData = await _authService.loadUserData();
+
     notifyListeners();
     return success;
   }

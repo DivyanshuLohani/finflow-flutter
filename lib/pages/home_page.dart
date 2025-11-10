@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../widgets/home_header.dart';
 import '../widgets/latest_entries_list.dart';
-import '../widgets/quick_actions.dart';
 import '../widgets/summary_cards.dart';
 
 class HomePage extends StatelessWidget {
@@ -20,8 +19,7 @@ class HomePage extends StatelessWidget {
               HomeHeader(),
               SizedBox(height: 18),
               SummaryCards(),
-              QuickActions(),
-              SizedBox(height: 6),
+              SizedBox(height: 20),
               LatestEntriesList(),
               SizedBox(height: 28),
             ],

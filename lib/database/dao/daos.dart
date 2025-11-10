@@ -97,6 +97,26 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
     )..where((t) => t.isDeleted.equals(false))).get();
   }
 
+  Future<List<TransactionWithCategory>> getAllTransactionsWithCategories() {
+    final q =
+        select(finTransaction).join([
+            innerJoin(
+              category,
+              category.id.equalsExp(finTransaction.categoryId),
+            ),
+          ])
+          ..where(finTransaction.isDeleted.equals(false))
+          ..orderBy([OrderingTerm.desc(finTransaction.date)]);
+    return q.get().then((rows) {
+      return rows.map((row) {
+        return TransactionWithCategory(
+          tx: row.readTable(finTransaction),
+          category: row.readTable(category),
+        );
+      }).toList();
+    });
+  }
+
   // Get transactions by category
   Future<List<FinTransactionData>> getTransactionsByCategory(
     String categoryId,

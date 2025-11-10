@@ -22,40 +22,64 @@ class CustomInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 12),
-          Icon(icon, color: Colors.white54, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              obscureText: obscure,
-              style: const TextStyle(color: Colors.white),
-              controller: controller,
-              keyboardType: textInputType,
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: const TextStyle(color: Colors.white38),
-                border: InputBorder.none,
-              ),
-            ),
-          ),
-          if (onToggleVisibility != null)
-            IconButton(
-              onPressed: onToggleVisibility,
-              icon: Icon(
-                obscure
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                color: Colors.white54,
-              ),
-            ),
-        ],
+    // Get the current theme from the context
+    final theme = Theme.of(context);
+
+    // Using TextFormField to properly handle validation and decoration
+    return TextFormField(
+      controller: controller,
+      obscureText: obscure,
+      keyboardType: textInputType,
+      validator: validator, // The validator is now correctly applied
+      // The text color will be set automatically by the theme
+      // (e.g., Colors.black on light theme, Colors.white on dark theme)
+      style: theme.textTheme.bodyLarge,
+      decoration: InputDecoration(
+        hintText: hint,
+        // Use the theme's hint color
+        hintStyle: TextStyle(color: theme.hintColor),
+
+        // Use the theme's hint color for the prefix icon
+        prefixIcon: Icon(icon, color: theme.hintColor, size: 20),
+
+        // Suffix icon for password visibility
+        suffixIcon: onToggleVisibility != null
+            ? IconButton(
+                onPressed: onToggleVisibility,
+                icon: Icon(
+                  obscure
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  // Use the theme's hint color
+                  color: theme.hintColor,
+                ),
+              )
+            : null,
+
+        // --- BORDER STYLING ---
+        // This is the default border when not focused
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          // Use the theme's standard border color
+          borderSide: BorderSide(color: theme.colorScheme.outline),
+        ),
+        // This is the border when the field is focused
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          // Use the theme's primary color for a highlight
+          borderSide: BorderSide(color: theme.colorScheme.primary, width: 2.0),
+        ),
+        // This is the border when there is a validation error
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          // Use the theme's error color
+          borderSide: BorderSide(color: theme.colorScheme.error, width: 2.0),
+        ),
+        // This is the border when there is an error AND it's focused
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: theme.colorScheme.error, width: 2.0),
+        ),
       ),
     );
   }

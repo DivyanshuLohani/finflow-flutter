@@ -10,19 +10,16 @@ class EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final categoryColor = Color(
+      int.parse(
+        "FF${transaction.category.color.replaceFirst('#', '')}",
+        radix: 16,
+      ),
+    );
     return ListTile(
       leading: CircleAvatar(
         backgroundColor: Theme.of(context).cardColor,
-        child: Icon(
-          Icons.circle,
-          size: 14,
-          color: Color(
-            int.parse(
-              transaction.category.color.replaceAll("#", ""),
-              radix: 16,
-            ),
-          ),
-        ),
+        child: Icon(Icons.circle, size: 14, color: categoryColor),
       ),
       title: Text(
         transaction.category.name,
