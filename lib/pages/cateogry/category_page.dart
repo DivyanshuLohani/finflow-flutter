@@ -206,7 +206,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
               return CategoryGridTile(
                 name: category.name,
                 amountSpent: dummySpent,
-                budget: dummyBudget,
                 icon: icon,
                 color: color,
                 onTap: () => _showCategoryDialog(category: category),

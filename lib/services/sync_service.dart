@@ -135,6 +135,12 @@ class SyncService {
     final token = await auth.loadJwt();
     if (token == null) return false;
     final since = await _loadLastSyncedAt();
+    final now = DateTime.now();
+    // Check that its been atleast 1 min
+    if (since != null && now.difference(since).inMinutes < 1) {
+      return true; // Nothing to push, consider it a success
+    }
+
     try {
       final res = await http.post(
         Uri.parse("${APIUrls.baseUrl}/mobile/sync/pull"),

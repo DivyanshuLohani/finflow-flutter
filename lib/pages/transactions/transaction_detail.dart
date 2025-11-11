@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fin_flow/database/dao/daos.dart';
+import 'package:fin_flow/utils/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -135,7 +136,7 @@ class _TransactionDetailSheet extends StatelessWidget {
 
               _infoRow(
                 "Amount",
-                "${transaction.tx.type == "EXPENSE" ? "-" : "+"} ₹${transaction.tx.amount.toStringAsFixed(2)}",
+                "${transaction.tx.type == "EXPENSE" ? "-" : "+"} ${CurrencyFormatter.format(transaction.tx.amount)}",
               ),
 
               if (transaction.tx.description != null &&

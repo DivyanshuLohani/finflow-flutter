@@ -32,7 +32,7 @@ Future showAddTransactionSheet(BuildContext context) {
         return DraggableScrollableSheet(
           initialChildSize: 0.90, // starting height
           maxChildSize: 0.95, // how large it can stretch
-          minChildSize: 0.90,
+          minChildSize: 0.60,
           expand: false,
           builder: (context, scrollController) {
             return _AddTransactionSheet(scrollController: scrollController);

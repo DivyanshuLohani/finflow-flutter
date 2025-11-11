@@ -76,11 +76,11 @@ class BottomNavigation extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final isSelected = currentIndex == index;
-    return GestureDetector(
+    return InkWell(
       onTap: () => onTabChange(index),
       child: Icon(
         isSelected ? selectedIcon : icon,
-        size: 26,
+        size: 40,
         color: isSelected
             ? theme.colorScheme.primary
             : theme.colorScheme.onSurface.withOpacity(0.55),

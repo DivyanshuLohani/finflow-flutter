@@ -28,9 +28,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      startTutorialIfFirstTime();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   // startTutorialIfFirstTime();
+    // });
     ShowcaseView.register(
       // This configures the "Next" and "Previous" buttons
       blurValue: 10,

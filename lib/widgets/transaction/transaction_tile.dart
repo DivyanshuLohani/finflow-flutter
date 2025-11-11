@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fin_flow/database/dao/daos.dart';
+import 'package:fin_flow/utils/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -79,7 +80,7 @@ class TransactionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      "${transactionItem.tx.type == "EXPENSE" ? '-' : '+'} ₹${transactionItem.tx.amount.toStringAsFixed(2)}",
+                      "${transactionItem.tx.type == "EXPENSE" ? '-' : '+'} ${CurrencyFormatter.format(transactionItem.tx.amount)}",
                       style: TextStyle(
                         color: transactionItem.tx.type == "EXPENSE"
                             ? Colors.redAccent

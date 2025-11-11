@@ -164,7 +164,7 @@ class _SetPinScreenState extends State<SetPinScreen> {
   }
 
   Widget _backspaceKey() {
-    return GestureDetector(
+    return InkWell(
       onTap: onBackspace,
       child: Container(
         margin: const EdgeInsets.all(12),

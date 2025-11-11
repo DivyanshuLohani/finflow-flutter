@@ -6,7 +6,7 @@
 
 
     <application
-        android:label="Fin FLow"
+        android:label="Fin Flow"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

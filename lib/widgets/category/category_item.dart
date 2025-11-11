@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 class CategoryGridTile extends StatelessWidget {
   final String name;
   final double amountSpent;
-  final double budget;
   final IconData icon;
   final Color color;
   final VoidCallback? onTap;
@@ -14,7 +13,6 @@ class CategoryGridTile extends StatelessWidget {
     super.key,
     required this.name,
     required this.amountSpent,
-    required this.budget,
     required this.icon,
     required this.color,
     this.onTap,
@@ -25,9 +23,6 @@ class CategoryGridTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final textColor = cs.onSurface;
-
-    // Calculate progress, handling 0 budget
-    final double progress = (budget > 0) ? amountSpent / budget : 0.0;
 
     return InkWell(
       onTap: onTap,
