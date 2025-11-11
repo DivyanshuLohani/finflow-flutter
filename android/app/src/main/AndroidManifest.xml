@@ -6,7 +6,7 @@
 
 
     <application
-        android:label="fin_flow"
+        android:label="Fin FLow"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity
@@ -48,4 +48,6 @@
             <data android:mimeType="text/plain"/>
         </intent>
     </queries>
+
+    <uses-permission android:name="android.permission.INTERNET"/>
 </manifest>
