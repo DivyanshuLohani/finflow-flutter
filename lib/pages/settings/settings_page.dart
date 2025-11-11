@@ -8,6 +8,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/csv_service.dart';
 import '../../theme/theme_provider.dart';
 import '../../widgets/verify_current_pin.dart';
+import '../main_screen.dart';
 import '../privacy_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -115,6 +116,13 @@ class SettingsPage extends StatelessWidget {
                   builder: (context) => const PrivacyPolicyPage(),
                 ),
               );
+            }, context: context),
+            _settingsItem(Icons.article_outlined, "Replay Tutorial", () {
+              final mainScreenState = context
+                  .findAncestorStateOfType<MainScreenState>();
+              if (mainScreenState != null) {
+                mainScreenState.startTutorialIfFirstTime(force: true);
+              }
             }, context: context),
 
             const SizedBox(height: 40),

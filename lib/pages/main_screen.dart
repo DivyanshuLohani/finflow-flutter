@@ -3,28 +3,89 @@ import 'package:fin_flow/pages/settings/settings_page.dart';
 import 'package:fin_flow/pages/transactions/transaction_list.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:showcaseview/showcaseview.dart';
 
 import '../pages/home_page.dart';
 import '../services/sync_service.dart';
+import '../services/tutorial_service.dart';
 import '../widgets/bottom_navigation.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  State<MainScreen> createState() => MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
+class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   int _currentIndex = 0;
+  final GlobalKey _homeTabKey = GlobalKey();
+  final GlobalKey _addTransactionKey = GlobalKey();
+  final GlobalKey _settingsTabKey = GlobalKey();
+  final TutorialService _tutorialService = TutorialService();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      startTutorialIfFirstTime();
+    });
+    ShowcaseView.register(
+      // This configures the "Next" and "Previous" buttons
+      blurValue: 10,
+
+      globalTooltipActionConfig: const TooltipActionConfig(
+        position: TooltipActionPosition.inside,
+        alignment: MainAxisAlignment.spaceBetween,
+        actionGap: 20,
+      ),
+
+      // These are the "Next" and "Previous" buttons themselves
+      globalTooltipActions: [
+        TooltipActionButton(
+          type: TooltipDefaultActionType.previous,
+          textStyle: const TextStyle(color: Colors.white),
+          // Hide "Previous" for the first item
+          hideActionWidgetForShowcase: [_homeTabKey],
+        ),
+        TooltipActionButton(
+          type: TooltipDefaultActionType.next,
+          textStyle: const TextStyle(color: Colors.white),
+          // Hide "Next" for the last item
+          hideActionWidgetForShowcase: [_settingsTabKey],
+        ),
+      ],
+
+      // This runs when the tour is finished (not skipped)
+      onFinish: () {
+        _tutorialService.markHomeTutorialAsSeen();
+      },
+    );
 
     // Optionally run first sync on entry
     Future.microtask(_syncChanges);
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    ShowcaseView.get().unregister();
+  }
+
+  void startTutorialIfFirstTime({bool force = false}) async {
+    setState(() {
+      _currentIndex = 0;
+    });
+    final bool shouldShow = await _tutorialService.shouldShowHomeTutorial();
+    if ((force || shouldShow) && mounted) {
+      // 4. Start the showcase!
+      ShowcaseView.get().startShowCase([
+        _homeTabKey,
+        _addTransactionKey,
+        _settingsTabKey,
+      ]);
+    }
   }
 
   Future<void> _syncChanges() async {
@@ -88,13 +149,20 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             child: SlideTransition(position: slideAnimation, child: child),
           );
         },
-        child: pages[_currentIndex], // <- this animates when index changes
+        child: pages[_currentIndex],
       ),
-      floatingActionButton: const FLoatingActionAddButton(),
+      floatingActionButton: Showcase(
+        key: _addTransactionKey,
+        title: "Add Transactions",
+        description: "Tap this button to add a new income or expense.",
+        child: FLoatingActionAddButton(),
+      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: BottomNavigation(
         currentIndex: _currentIndex,
         onTabChange: (i) => setState(() => _currentIndex = i),
+        homeTabKey: _homeTabKey,
+        settingsTabKey: _settingsTabKey,
       ),
     );
   }

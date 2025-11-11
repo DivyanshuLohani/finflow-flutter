@@ -2,15 +2,20 @@ import 'dart:ui';
 
 import 'package:fin_flow/widgets/transaction/add_bottom_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:showcaseview/showcaseview.dart';
 
 class BottomNavigation extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTabChange;
+  final GlobalKey homeTabKey;
+  final GlobalKey settingsTabKey;
 
   const BottomNavigation({
     super.key,
     required this.currentIndex,
     required this.onTabChange,
+    required this.homeTabKey,
+    required this.settingsTabKey,
   });
 
   @override
@@ -32,11 +37,29 @@ class BottomNavigation extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _navIcon(Icons.home_outlined, Icons.home, 0, context),
+                Showcase(
+                  key: homeTabKey,
+                  showArrow: true,
+                  title: 'Home Dashboard',
+                  description:
+                      "This is your dashboard, where you'll see your balance and latest entries.",
+                  child: _navIcon(Icons.home_outlined, Icons.home, 0, context),
+                ),
                 _navIcon(Icons.check_box_outlined, Icons.check_box, 1, context),
                 const SizedBox(width: 48), // FAB gap remains
                 _navIcon(Icons.category_outlined, Icons.category, 2, context),
-                _navIcon(Icons.settings_outlined, Icons.settings, 3, context),
+                Showcase(
+                  key: settingsTabKey,
+                  title: "Settings",
+                  description:
+                      "Here you can export your data and manage your account",
+                  child: _navIcon(
+                    Icons.settings_outlined,
+                    Icons.settings,
+                    3,
+                    context,
+                  ),
+                ),
               ],
             ),
           ),

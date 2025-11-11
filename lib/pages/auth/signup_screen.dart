@@ -18,6 +18,45 @@ class _SignupScreenState extends State<SignupScreen> {
   bool obscurePass = true;
   bool isLoading = false;
 
+  final nameController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+
+  Future<void> _handleSignup() async {
+    final auth = context.read<AuthProvider>();
+
+    final name = nameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
+
+    if (name.isEmpty || email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("All fields are required")));
+      return;
+    }
+
+    setState(() => isLoading = true);
+    try {
+      await auth.register(email: email, password: password, name: name);
+
+      if (!auth.isLoggedIn) {
+        throw Exception("Registration failed");
+      }
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const SetPinScreen()),
+      );
+    } catch (_) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Registration failed")));
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
+
   Future<void> _handleGoogleLogin() async {
     final auth = context.read<AuthProvider>();
 
@@ -60,33 +99,34 @@ class _SignupScreenState extends State<SignupScreen> {
                 ),
               ),
               const SizedBox(height: 40),
-              const CustomInputField(
+
+              CustomInputField(
                 hint: "Username",
                 icon: Icons.person_outline,
+                controller: nameController,
               ),
               const SizedBox(height: 16),
-              const CustomInputField(
+
+              CustomInputField(
                 hint: "Email Address",
                 icon: Icons.email_outlined,
+                controller: emailController,
               ),
               const SizedBox(height: 16),
+
               CustomInputField(
                 hint: "Password",
                 icon: Icons.lock_outline,
                 obscure: obscurePass,
+                controller: passwordController,
                 onToggleVisibility: () =>
                     setState(() => obscurePass = !obscurePass),
               ),
+
               const SizedBox(height: 24),
+
               GestureDetector(
-                onTap: () {
-                  // TODO: validate + store account
-                  // Go to Set PIN Screen
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SetPinScreen()),
-                  );
-                },
+                onTap: isLoading ? null : _handleSignup,
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -95,38 +135,35 @@ class _SignupScreenState extends State<SignupScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Text(
-                    "SIGN UP",
-                    style: TextStyle(
-                      color: theme.colorScheme.onPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: isLoading
+                      ? const CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        )
+                      : Text(
+                          "SIGN UP",
+                          style: TextStyle(
+                            color: theme.colorScheme.onPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
-              // --- 7. ADDED DIVIDER AND GOOGLE BUTTON ---
+
               const SizedBox(height: 20),
               Row(
                 children: [
-                  Expanded(
-                    child: Divider(color: Theme.of(context).dividerColor),
-                  ),
+                  Expanded(child: Divider(color: theme.dividerColor)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      "Or",
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
+                    child: Text("Or", style: theme.textTheme.bodyMedium),
                   ),
-                  Expanded(
-                    child: Divider(color: Theme.of(context).dividerColor),
-                  ),
+                  Expanded(child: Divider(color: theme.dividerColor)),
                 ],
               ),
               const SizedBox(height: 20),
 
-              // GOOGLE LOGIN BUTTON
               GestureDetector(
                 onTap: isLoading ? null : _handleGoogleLogin,
                 child: Container(
@@ -134,7 +171,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Theme.of(context).dividerColor),
+                    border: Border.all(color: theme.dividerColor),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -143,13 +180,13 @@ class _SignupScreenState extends State<SignupScreen> {
                       const SizedBox(width: 12),
                       Text(
                         "CONTINUE WITH GOOGLE",
-                        style: Theme.of(context).textTheme.bodyLarge,
+                        style: theme.textTheme.bodyLarge,
                       ),
                     ],
                   ),
                 ),
               ),
-              // --- END OF ADDED WIDGETS ---
+
               const SizedBox(height: 30),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -174,7 +211,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 40),
             ],
           ),

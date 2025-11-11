@@ -130,4 +130,32 @@ class AuthService {
       return false;
     }
   }
+
+  Future<bool> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse("${APIUrls.baseUrl}/mobile/register"),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'email': email, 'password': password, 'name': name}),
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final jwt = data['token'];
+        if (jwt == null) {
+          throw Exception("JWT not found in response");
+        }
+        await _storage.write(key: _jwtKey, value: jwt);
+        await saveUserData(UserData.fromJson(data['user']));
+        return true;
+      }
+    } catch (e) {
+      print(e);
+      return false;
+    }
+    return false;
+  }
 }

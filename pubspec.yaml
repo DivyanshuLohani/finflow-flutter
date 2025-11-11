@@ -52,6 +52,7 @@ dependencies:
   flutter_html: ^3.0.0
   share_plus: ^12.0.1
   csv: ^6.0.0
+  showcaseview: ^5.0.1
 
 dev_dependencies:
   flutter_test:

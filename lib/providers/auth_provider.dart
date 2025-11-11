@@ -52,6 +52,22 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> register({
+    required String email,
+    required String password,
+    required String name,
+  }) async {
+    final success = await _authService.register(
+      email: email,
+      password: password,
+      name: name,
+    );
+    _isLoggedIn = success;
+    _userData = await _authService.loadUserData();
+
+    notifyListeners();
+  }
+
   /// Load JWT directly if needed by network layer
   Future<String?> getJwt() => _authService.loadJwt();
 }
