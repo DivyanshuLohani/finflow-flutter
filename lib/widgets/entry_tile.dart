@@ -1,4 +1,5 @@
 import 'package:fin_flow/database/dao/daos.dart';
+import 'package:fin_flow/pages/transactions/transaction_detail.dart';
 import 'package:fin_flow/utils/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -17,6 +18,9 @@ class EntryTile extends StatelessWidget {
       ),
     );
     return ListTile(
+      onTap: () {
+        showTransactionDetailSheet(context, transaction);
+      },
       leading: CircleAvatar(
         backgroundColor: Theme.of(context).cardColor,
         child: Icon(Icons.circle, size: 14, color: categoryColor),

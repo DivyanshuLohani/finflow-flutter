@@ -507,6 +507,71 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
         })
         .asyncMap((e) async => await e);
   }
+
+  Stream<List<({String categoryName, double expense})>>
+  watchCategorySpendingThisMonth() {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, 1);
+    final end = DateTime(now.year, now.month + 1, 1);
+
+    final ft = finTransaction;
+    final cat = category;
+
+    final query =
+        select(ft).join([innerJoin(cat, cat.id.equalsExp(ft.categoryId))])
+          ..where(ft.isDeleted.equals(false))
+          ..where(ft.type.equals('EXPENSE'))
+          ..where(ft.date.isBiggerOrEqualValue(start))
+          ..where(ft.date.isSmallerOrEqualValue(end));
+
+    return query.watch().map((rows) {
+      final Map<String, double> totals = {};
+
+      for (var row in rows) {
+        final c = row.readTable(cat);
+        final t = row.readTable(ft);
+
+        totals[c.name] = (totals[c.name] ?? 0) + t.amount;
+      }
+
+      return totals.entries
+          .map((e) => (categoryName: e.key, expense: e.value))
+          .toList();
+    });
+  }
+
+  Stream<List<({String month, double income, double expense})>>
+  watchMonthlyIncomeExpense() {
+    final ft = finTransaction;
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month - 5, 1);
+
+    final query = select(ft)
+      ..where((t) => t.isDeleted.equals(false))
+      ..where((t) => t.date.isBiggerOrEqualValue(start));
+
+    return query.watch().map((rows) {
+      final Map<String, (double income, double expense)> map = {};
+
+      for (var t in rows) {
+        final monthKey =
+            "${t.date.year}-${t.date.month.toString().padLeft(2, '0')}";
+
+        map.putIfAbsent(monthKey, () => (0, 0));
+
+        if (t.type == 'INCOME') {
+          map[monthKey] = (map[monthKey]!.$1 + t.amount, map[monthKey]!.$2);
+        } else {
+          map[monthKey] = (map[monthKey]!.$1, map[monthKey]!.$2 + t.amount);
+        }
+      }
+
+      return map.entries
+          .map((e) => (month: e.key, income: e.value.$1, expense: e.value.$2))
+          .toList()
+        ..sort((a, b) => a.month.compareTo(b.month));
+    });
+  }
 }
 
 class TransactionWithCategory {
