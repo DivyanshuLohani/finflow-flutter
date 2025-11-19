@@ -4,6 +4,20 @@ import '../app_database.dart';
 
 part 'daos.g.dart';
 
+class CategoryWithSpent {
+  final CategoryData category;
+  final double income;
+  final double expense;
+  final double spent; // income - expense
+
+  CategoryWithSpent({
+    required this.category,
+    required this.income,
+    required this.expense,
+    required this.spent,
+  });
+}
+
 @DriftAccessor(tables: [Category])
 class CategoryDao extends DatabaseAccessor<AppDatabase>
     with _$CategoryDaoMixin {
@@ -79,9 +93,119 @@ class CategoryDao extends DatabaseAccessor<AppDatabase>
   // Watch all categories
   Stream<List<CategoryData>> watchCategories() => select(category).watch();
 
-  // Watch categories by user
-  Stream<List<CategoryData>> watchCategoriesByUser(String userId) {
-    return (select(category)..where((c) => c.userId.equals(userId))).watch();
+  Future<List<CategoryWithSpent>> getCategoriesWithSpent(String userId) async {
+    final catTable = category;
+    final txTable = attachedDatabase.finTransaction;
+
+    // 1) Join category + transaction
+    final query = select(catTable).join([
+      leftOuterJoin(
+        txTable,
+        txTable.categoryId.equalsExp(catTable.id) &
+            txTable.isDeleted.equals(false),
+      ),
+    ])..where(catTable.userId.equals(userId));
+
+    // 2) Execute rows
+    final rows = await query.get();
+
+    // 3) Group transactions by category
+    final Map<String, List<FinTransactionData>> map = {};
+
+    for (final row in rows) {
+      final cat = row.readTable(catTable);
+      final tx = row.readTableOrNull(txTable);
+
+      map.putIfAbsent(cat.id, () => []);
+      if (tx != null) map[cat.id]!.add(tx);
+    }
+
+    // 4) Build result
+    final List<CategoryWithSpent> result = [];
+
+    for (final entry in map.entries) {
+      final catId = entry.key;
+      final txs = entry.value;
+
+      double income = 0;
+      double expense = 0;
+
+      for (final t in txs) {
+        if (t.type == 'INCOME') income += t.amount;
+        if (t.type == 'EXPENSE') expense += t.amount;
+      }
+
+      final cat = rows
+          .firstWhere((row) => row.readTable(catTable).id == catId)
+          .readTable(catTable);
+
+      result.add(
+        CategoryWithSpent(
+          category: cat,
+          income: income,
+          expense: expense,
+          spent: income - expense,
+        ),
+      );
+    }
+
+    return result;
+  }
+
+  Stream<List<CategoryWithSpent>> watchCategoriesWithSpent() {
+    final catTable = category;
+    final txTable = attachedDatabase.finTransaction;
+
+    // Join categories with transactions (live stream)
+    final joinStream = select(catTable).join([
+      leftOuterJoin(
+        txTable,
+        txTable.categoryId.equalsExp(catTable.id) &
+            txTable.isDeleted.equals(false),
+      ),
+    ]);
+
+    return joinStream.watch().map((rows) {
+      final Map<String, List<FinTransactionData>> grouped = {};
+
+      // Group rows by category
+      for (final row in rows) {
+        final cat = row.readTable(catTable);
+        final tx = row.readTableOrNull(txTable);
+
+        grouped.putIfAbsent(cat.id, () => []);
+        if (tx != null) grouped[cat.id]!.add(tx);
+      }
+
+      final List<CategoryWithSpent> result = [];
+
+      // Build objects
+      for (final entry in grouped.entries) {
+        double income = 0;
+        double expense = 0;
+
+        for (final t in entry.value) {
+          if (t.type == 'INCOME') income += t.amount;
+          if (t.type == 'EXPENSE') expense += t.amount;
+        }
+
+        // get category from first matching row
+        final cat = rows
+            .firstWhere((r) => r.readTable(catTable).id == entry.key)
+            .readTable(catTable);
+
+        result.add(
+          CategoryWithSpent(
+            category: cat,
+            income: income,
+            expense: expense,
+            spent: income - expense,
+          ),
+        );
+      }
+
+      return result;
+    });
   }
 }
 
@@ -114,6 +238,40 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
           category: row.readTable(category),
         );
       }).toList();
+    });
+  }
+
+  Stream<List<TransactionWithCategory>> watchPaged({
+    required int limit,
+    required int offset,
+    String? type,
+    DateTime? start,
+    DateTime? end,
+  }) {
+    final ft = finTransaction;
+    final cat = category;
+
+    final query = select(ft).join([
+      innerJoin(cat, cat.id.equalsExp(ft.categoryId)),
+    ])..where(ft.isDeleted.equals(false));
+
+    if (type != null) query.where(ft.type.equals(type));
+    if (start != null) query.where(ft.date.isBiggerOrEqualValue(start));
+    if (end != null) query.where(ft.date.isSmallerOrEqualValue(end));
+
+    query
+      ..orderBy([OrderingTerm.desc(ft.date)])
+      ..limit(limit, offset: offset);
+
+    return query.watch().map((rows) {
+      return rows
+          .map(
+            (row) => TransactionWithCategory(
+              tx: row.readTable(ft),
+              category: row.readTable(cat),
+            ),
+          )
+          .toList();
     });
   }
 

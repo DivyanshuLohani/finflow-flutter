@@ -18,18 +18,49 @@ class _TransactionsPageState extends State<TransactionsPage> {
   DateTime? startDate;
   DateTime? endDate;
 
+  int limit = 20;
+  int offset = 0;
+  bool isLoadingMore = false;
+  bool hasMore = true;
+
+  List<TransactionWithCategory> allItems = [];
+  late ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController()..addListener(_handleScroll);
+  }
+
+  void _handleScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      _loadMore();
+    }
+  }
+
+  void _loadMore() async {
+    if (isLoadingMore) return;
+    isLoadingMore = true;
+
+    setState(() => offset += limit);
+
+    isLoadingMore = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final txDao = context.watch<FinTransactionDao>();
     final syncService = context.read<SyncService>();
 
-    Stream<List<TransactionWithCategory>> txStream = txDao.watchFiltered(
+    Stream<List<TransactionWithCategory>> txStream = txDao.watchPaged(
+      limit: limit,
+      offset: offset,
       type: selectedType,
       start: startDate,
       end: endDate,
     );
-
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -47,14 +78,27 @@ class _TransactionsPageState extends State<TransactionsPage> {
             child: StreamBuilder<List<TransactionWithCategory>>(
               stream: txStream,
               builder: (context, snapshot) {
-                if (!snapshot.hasData) {
-                  return const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  );
+                final pageItems = snapshot.data!;
+
+                // If new page loaded
+                if (pageItems.isNotEmpty) {
+                  // Append only if not duplicate
+                  final firstNewItem = pageItems.first;
+
+                  if (!allItems.contains(firstNewItem)) {
+                    allItems.addAll(pageItems);
+                  }
+
+                  // If pageItems < limit → no more pages available
+                  if (pageItems.length < limit) {
+                    hasMore = false;
+                  }
+                } else {
+                  // No items returned → definitely no more pages
+                  hasMore = false;
                 }
 
-                final transactions = snapshot.data!;
-                if (transactions.isEmpty) {
+                if (allItems.isEmpty) {
                   return const EmptyStateWidget(
                     message: "No transactions found",
                     subMessage:
@@ -63,43 +107,29 @@ class _TransactionsPageState extends State<TransactionsPage> {
                   );
                 }
 
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    bool success = await syncService.sync();
-                    if (!success) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            "Sync failed. Please check your connection and try again.",
-                            style: TextStyle(
-                              // Use the theme's color for text on an error background
-                              color: Theme.of(context).colorScheme.onError,
-                            ),
-                          ),
-                          // Use the theme's main error color
-                          backgroundColor: Theme.of(context).colorScheme.error,
-                          // Make it "float" to match your glass UI
-                          behavior: SnackBarBehavior.floating,
-
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                return ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 12,
+                  ).copyWith(bottom: 80),
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  itemCount: allItems.length + (hasMore ? 1 : 0),
+                  itemBuilder: (_, index) {
+                    if (index == allItems.length) {
+                      // Show loader only if next page exists
+                      return const Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                       );
                     }
+
+                    return TransactionTile(transactionItem: allItems[index]);
                   },
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 12,
-                    ).copyWith(bottom: 80),
-                    physics: const AlwaysScrollableScrollPhysics(
-                      parent: BouncingScrollPhysics(),
-                    ),
-                    itemCount: transactions.length,
-                    itemBuilder: (_, index) =>
-                        TransactionTile(transactionItem: transactions[index]),
-                  ),
                 );
               },
             ),

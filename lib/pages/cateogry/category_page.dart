@@ -134,8 +134,8 @@ class _CategoriesPageState extends State<CategoriesPage> {
           ),
         ],
       ),
-      body: StreamBuilder<List<CategoryData>>(
-        stream: categoryDao.watchAll(),
+      body: StreamBuilder<List<CategoryWithSpent>>(
+        stream: categoryDao.watchCategoriesWithSpent(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -145,9 +145,9 @@ class _CategoriesPageState extends State<CategoriesPage> {
             return Center(child: Text("Error: ${snapshot.error}"));
           }
 
-          final categories = snapshot.data ?? [];
+          final categoriesWithSpent = snapshot.data ?? [];
 
-          if (categories.isEmpty) {
+          if (categoriesWithSpent.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -155,22 +155,18 @@ class _CategoriesPageState extends State<CategoriesPage> {
                   Icon(
                     Icons.category_outlined,
                     size: 72,
-                    color: theme.colorScheme.onSurface.withOpacity(0.4),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withOpacity(0.4),
                   ),
                   const SizedBox(height: 16),
                   Text(
                     "No categories found",
                     style: TextStyle(
-                      color: theme.colorScheme.onSurface.withOpacity(0.65),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withOpacity(0.65),
                       fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Add a new category using the '+' button.",
-                    style: TextStyle(
-                      color: theme.colorScheme.onSurface.withOpacity(0.5),
-                      fontSize: 14,
                     ),
                   ),
                 ],
@@ -178,38 +174,32 @@ class _CategoriesPageState extends State<CategoriesPage> {
             );
           }
 
-          // Use GridView.builder instead of ListView
+          // Build grid with *real* spent values
           return GridView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, // 2 columns
-              crossAxisSpacing: 12, // Horizontal spacing
-              mainAxisSpacing: 12, // Vertical spacing
-              childAspectRatio: 0.85, // Tiles are slightly taller than wide
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 0.85,
             ),
-            itemCount: categories.length,
+            itemCount: categoriesWithSpent.length,
             itemBuilder: (context, index) {
-              final category = categories[index];
+              final item = categoriesWithSpent[index];
+              final category = item.category;
               final color = _parseColor(category.color);
-
-              // --- DUMMY DATA GENERATION ---
-              // Generate dummy spending data based on category name/index
-              final dummyBudget = (category.name.length * 90.0) + 200.0;
-              final dummySpent =
-                  (dummyBudget * (category.id.hashCode % 100) / 100.0).clamp(
-                    20.0,
-                    dummyBudget,
-                  );
+              final spent = item.spent; // REAL VALUE
               final icon = _getDummyIcon(category.name);
-              // --- END DUMMY DATA ---
 
               return CategoryGridTile(
-                name: category.name,
-                amountSpent: dummySpent,
+                name: item.category.name,
+                income: item.income,
+                expense: item.expense,
+                spent: item.spent,
                 icon: icon,
                 color: color,
-                onTap: () => _showCategoryDialog(category: category),
-                onLongPress: () => _showDeleteConfirmation(category),
+                onTap: () => _showCategoryDialog(category: item.category),
+                onLongPress: () => _showDeleteConfirmation(item.category),
               );
             },
           );
@@ -329,7 +319,14 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 const SizedBox(height: 20),
                 Center(
                   // Center the title
-                  child: Text(isEditing ? "Edit Category" : "New Category"),
+                  child: Text(
+                    isEditing ? "Edit Category" : "New Category",
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 TextField(

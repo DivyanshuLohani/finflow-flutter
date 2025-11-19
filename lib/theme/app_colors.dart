@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const accent = Color(0xFF2BB4A9); // Balanced teal
+  static const accent = Color(0xFF0082F5); // Balanced teal
 
   static const backgroundDark = Color(0xFF0F1115);
   static const cardDark = Color(0xFF1A1D23);

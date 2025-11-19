@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:fin_flow/widgets/transaction/add_bottom_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 class BottomNavigation extends StatelessWidget {
@@ -31,33 +32,34 @@ class BottomNavigation extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: BottomAppBar(
           color: theme.cardColor.withOpacity(0.35),
-          elevation: 10,
+          elevation: 0,
           child: SizedBox(
-            height: 60,
+            height: 62,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 Showcase(
                   key: homeTabKey,
-                  showArrow: true,
                   title: 'Home Dashboard',
                   description:
-                      "This is your dashboard, where you'll see your balance and latest entries.",
-                  child: _navIcon(Icons.home_outlined, Icons.home, 0, context),
+                      "Your dashboard showing your balance and latest entries.",
+                  child: _navItem(context, index: 0, icon: LucideIcons.home),
                 ),
-                _navIcon(Icons.check_box_outlined, Icons.check_box, 1, context),
-                const SizedBox(width: 48), // FAB gap remains
-                _navIcon(Icons.category_outlined, Icons.category, 2, context),
+
+                _navItem(context, index: 1, icon: LucideIcons.listOrdered),
+
+                const SizedBox(width: 48), // FAB space
+
+                _navItem(context, index: 2, icon: LucideIcons.folder),
+
                 Showcase(
                   key: settingsTabKey,
                   title: "Settings",
-                  description:
-                      "Here you can export your data and manage your account",
-                  child: _navIcon(
-                    Icons.settings_outlined,
-                    Icons.settings,
-                    3,
+                  description: "Manage your account and export your data.",
+                  child: _navItem(
                     context,
+                    index: 3,
+                    icon: LucideIcons.settings,
                   ),
                 ),
               ],
@@ -68,22 +70,35 @@ class BottomNavigation extends StatelessWidget {
     );
   }
 
-  Widget _navIcon(
-    IconData icon,
-    IconData selectedIcon,
-    int index,
-    BuildContext context,
-  ) {
-    final theme = Theme.of(context);
+  Widget _navItem(
+    BuildContext context, {
+    required int index,
+    required IconData icon,
+  }) {
     final isSelected = currentIndex == index;
-    return InkWell(
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
+
+    return GestureDetector(
       onTap: () => onTabChange(index),
-      child: Icon(
-        isSelected ? selectedIcon : icon,
-        size: 40,
-        color: isSelected
-            ? theme.colorScheme.primary
-            : theme.colorScheme.onSurface.withOpacity(0.55),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.symmetric(
+          horizontal: isSelected ? 18 : 14,
+          vertical: isSelected ? 10 : 8,
+        ),
+        decoration: BoxDecoration(
+          color: isSelected ? accent.withOpacity(0.15) : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(
+          icon,
+          size: isSelected ? 30 : 26,
+          color: isSelected
+              ? accent
+              : theme.colorScheme.onSurface.withOpacity(0.55),
+        ),
       ),
     );
   }
@@ -95,7 +110,7 @@ class FLoatingActionAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(top: 70),
+      padding: const EdgeInsets.only(top: 72),
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
@@ -111,7 +126,7 @@ class FLoatingActionAddButton extends StatelessWidget {
           shape: const CircleBorder(),
           backgroundColor: Theme.of(context).primaryColor,
           onPressed: () async {
-            final result = await showAddTransactionSheet(context);
+            await showAddTransactionSheet(context);
           },
           child: const Icon(Icons.add, size: 30),
         ),

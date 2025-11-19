@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 class CategoryGridTile extends StatelessWidget {
   final String name;
-  final double amountSpent;
+  final double income;
+  final double expense;
+  final double spent; // income - expense
   final IconData icon;
   final Color color;
   final VoidCallback? onTap;
@@ -12,7 +14,9 @@ class CategoryGridTile extends StatelessWidget {
   const CategoryGridTile({
     super.key,
     required this.name,
-    required this.amountSpent,
+    required this.income,
+    required this.expense,
+    required this.spent,
     required this.icon,
     required this.color,
     this.onTap,
@@ -24,6 +28,16 @@ class CategoryGridTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final textColor = cs.onSurface;
 
+    // Determine color for total
+    Color totalColor;
+    if (spent < 0) {
+      totalColor = Colors.redAccent;
+    } else if (spent > 0) {
+      totalColor = Colors.greenAccent.withOpacity(0.85);
+    } else {
+      totalColor = textColor.withOpacity(0.8);
+    }
+
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -31,30 +45,27 @@ class CategoryGridTile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          // Use the category color with opacity for the background
           color: color.withOpacity(0.1),
           borderRadius: BorderRadius.circular(16),
-          // Use a slightly stronger border
           border: Border.all(color: color.withOpacity(0.2)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Icon Bubble
+            // Icon container
             Container(
               height: 44,
               width: 44,
               decoration: BoxDecoration(
-                // A slightly stronger, but still transparent, bubble color
                 color: color.withOpacity(0.15),
                 borderRadius: BorderRadius.circular(12),
               ),
-              // Use the solid category color for the icon itself
               child: Icon(icon, color: color, size: 22),
             ),
 
-            const Spacer(), // Pushes content to the top and bottom
-            // Name
+            const Spacer(),
+
+            // Category name
             Text(
               name,
               style: TextStyle(
@@ -65,40 +76,50 @@ class CategoryGridTile extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
 
-            // Amount Spent
+            // Income + Expense in one line
+            Column(
+              children: [
+                Text(
+                  "+${CurrencyFormatter.format(income)}",
+                  style: TextStyle(
+                    color: textColor.withOpacity(0.5),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                  ),
+                ),
+                // Text(
+                //   "   ·   ",
+                //   style: TextStyle(
+                //     color: textColor.withOpacity(0.4),
+                //     fontSize: 12,
+                //   ),
+                // ),
+                Text(
+                  "-${CurrencyFormatter.format(expense)}",
+                  style: TextStyle(
+                    color: textColor.withOpacity(0.5),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 6),
+
+            // Total (bigger and color-coded)
             Text(
-              CurrencyFormatter.format(amountSpent),
+              CurrencyFormatter.format(spent),
               style: TextStyle(
-                color: textColor.withOpacity(0.8),
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
+                color: totalColor,
+                fontWeight: FontWeight.w700,
+                fontSize: 16, // bigger size
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 8),
-
-            // // Progress Bar
-            // LinearProgressIndicator(
-            //   value: progress,
-            //   backgroundColor: textColor.withOpacity(0.1),
-            //   color: color, // Use the category color for progress
-            //   minHeight: 5,
-            //   borderRadius: BorderRadius.circular(5),
-            // ),
-            // const SizedBox(height: 4),
-            // // Budget
-            // Text(
-            //   "of ${NumberFormat.currency(symbol: '\$').format(budget)}",
-            //   style: TextStyle(
-            //     color: textColor.withOpacity(0.70),
-            //     fontSize: 12,
-            //   ),
-            //   maxLines: 1,
-            //   overflow: TextOverflow.ellipsis,
-            // ),
           ],
         ),
       ),

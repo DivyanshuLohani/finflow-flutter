@@ -130,39 +130,51 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       SettingsPage(),
     ];
 
-    return Scaffold(
-      body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 150),
-        transitionBuilder: (child, animation) {
-          final slideAnimation = Tween<Offset>(
-            begin: const Offset(0, 0.1), // start slightly down
-            end: Offset.zero, // end at normal position
-          ).animate(animation);
+    return WillPopScope(
+      onWillPop: () async {
+        if (_currentIndex == 0) {
+          // On Home → exit app
+          return true;
+        } else {
+          // Not on Home → go to Home instead of exiting
+          setState(() => _currentIndex = 0);
+          return false;
+        }
+      },
+      child: Scaffold(
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 150),
+          transitionBuilder: (child, animation) {
+            final slideAnimation = Tween<Offset>(
+              begin: const Offset(0, 0.1),
+              end: Offset.zero,
+            ).animate(animation);
 
-          final fadeAnimation = Tween<double>(
-            begin: 0.0,
-            end: 1.0,
-          ).animate(animation);
+            final fadeAnimation = Tween<double>(
+              begin: 0.0,
+              end: 1.0,
+            ).animate(animation);
 
-          return FadeTransition(
-            opacity: fadeAnimation,
-            child: SlideTransition(position: slideAnimation, child: child),
-          );
-        },
-        child: pages[_currentIndex],
-      ),
-      floatingActionButton: Showcase(
-        key: _addTransactionKey,
-        title: "Add Transactions",
-        description: "Tap this button to add a new income or expense.",
-        child: FLoatingActionAddButton(),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: BottomNavigation(
-        currentIndex: _currentIndex,
-        onTabChange: (i) => setState(() => _currentIndex = i),
-        homeTabKey: _homeTabKey,
-        settingsTabKey: _settingsTabKey,
+            return FadeTransition(
+              opacity: fadeAnimation,
+              child: SlideTransition(position: slideAnimation, child: child),
+            );
+          },
+          child: pages[_currentIndex],
+        ),
+        floatingActionButton: Showcase(
+          key: _addTransactionKey,
+          title: "Add Transactions",
+          description: "Tap this button to add a new income or expense.",
+          child: FLoatingActionAddButton(),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        bottomNavigationBar: BottomNavigation(
+          currentIndex: _currentIndex,
+          onTabChange: (i) => setState(() => _currentIndex = i),
+          homeTabKey: _homeTabKey,
+          settingsTabKey: _settingsTabKey,
+        ),
       ),
     );
   }

@@ -54,6 +54,7 @@ dependencies:
   csv: ^6.0.0
   showcaseview: ^5.0.1
   flutter_launcher_icons: ^0.14.4
+  lucide_icons: ^0.257.0
 
 dev_dependencies:
   flutter_test:
