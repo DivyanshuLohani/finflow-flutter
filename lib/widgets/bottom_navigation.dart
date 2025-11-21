@@ -3,20 +3,15 @@ import 'dart:ui';
 import 'package:fin_flow/widgets/transaction/add_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import 'package:showcaseview/showcaseview.dart';
 
 class BottomNavigation extends StatelessWidget {
   final int currentIndex;
   final Function(int) onTabChange;
-  final GlobalKey homeTabKey;
-  final GlobalKey settingsTabKey;
 
   const BottomNavigation({
     super.key,
     required this.currentIndex,
     required this.onTabChange,
-    required this.homeTabKey,
-    required this.settingsTabKey,
   });
 
   @override
@@ -30,40 +25,21 @@ class BottomNavigation extends StatelessWidget {
       ),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: BottomAppBar(
+        child: Container(
+          height: 70,
           color: theme.cardColor.withOpacity(0.35),
-          elevation: 0,
-          child: SizedBox(
-            height: 62,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Showcase(
-                  key: homeTabKey,
-                  title: 'Home Dashboard',
-                  description:
-                      "Your dashboard showing your balance and latest entries.",
-                  child: _navItem(context, index: 0, icon: LucideIcons.home),
-                ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _navItem(context, index: 0, icon: LucideIcons.home),
+              _navItem(context, index: 1, icon: LucideIcons.listOrdered),
 
-                _navItem(context, index: 1, icon: LucideIcons.listOrdered),
+              // FAB in the middle
+              _fab(context),
 
-                const SizedBox(width: 48), // FAB space
-
-                _navItem(context, index: 2, icon: LucideIcons.folder),
-
-                Showcase(
-                  key: settingsTabKey,
-                  title: "Settings",
-                  description: "Manage your account and export your data.",
-                  child: _navItem(
-                    context,
-                    index: 3,
-                    icon: LucideIcons.settings,
-                  ),
-                ),
-              ],
-            ),
+              _navItem(context, index: 2, icon: LucideIcons.folder),
+              _navItem(context, index: 3, icon: LucideIcons.settings),
+            ],
           ),
         ),
       ),
@@ -75,30 +51,44 @@ class BottomNavigation extends StatelessWidget {
     required int index,
     required IconData icon,
   }) {
-    final isSelected = currentIndex == index;
     final theme = Theme.of(context);
-    final accent = theme.colorScheme.primary;
+    final selected = index == currentIndex;
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface.withOpacity(0.5);
 
     return GestureDetector(
       onTap: () => onTabChange(index),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 18 : 14,
-          vertical: isSelected ? 10 : 8,
-        ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? accent.withOpacity(0.15) : Colors.transparent,
+          color: selected
+              ? theme.colorScheme.primary.withOpacity(0.12)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Icon(
-          icon,
-          size: isSelected ? 30 : 26,
-          color: isSelected
-              ? accent
-              : theme.colorScheme.onSurface.withOpacity(0.55),
+        child: Icon(icon, size: 26, color: color),
+      ),
+    );
+  }
+
+  Widget _fab(BuildContext context) {
+    return GestureDetector(
+      onTap: () => showAddTransactionSheet(context),
+      child: Container(
+        height: 56,
+        width: 56,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Theme.of(context).primaryColor,
+          boxShadow: [
+            BoxShadow(
+              blurRadius: 16,
+              color: Theme.of(context).primaryColor.withOpacity(0.35),
+            ),
+          ],
         ),
+        child: const Icon(Icons.add, color: Colors.white, size: 28),
       ),
     );
   }

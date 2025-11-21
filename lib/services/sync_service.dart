@@ -11,6 +11,9 @@ import '../services/auth_service.dart';
 class SyncService {
   final AppDatabase db;
   final AuthService auth;
+  DateTime? _lastSyncedAt;
+
+  DateTime? get lastSyncedAt => _lastSyncedAt;
 
   SyncService(this.db, this.auth);
 
@@ -177,7 +180,9 @@ class SyncService {
   Future<DateTime?> _loadLastSyncedAt() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString("lastSyncedAt");
-    return raw != null ? DateTime.tryParse(raw) : null;
+    final parsed = raw != null ? DateTime.tryParse(raw) : null;
+    _lastSyncedAt = parsed;
+    return parsed;
   }
 
   Future<void> _saveLastSyncedAt(DateTime dt) async {

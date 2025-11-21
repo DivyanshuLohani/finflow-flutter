@@ -1,4 +1,5 @@
 import 'package:fin_flow/pages/auth/login_screen.dart';
+import 'package:fin_flow/widgets/snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -74,27 +75,10 @@ class ProfilePage extends StatelessWidget {
 
                 final syncSuccess = await sync.pushAndWipeLocalData();
                 if (!syncSuccess) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        "Sync failed. Please check your connection and try again.",
-                        style: TextStyle(
-                          // Use the theme's color for text on an error background
-                          color: Theme.of(context).colorScheme.onError,
-                        ),
-                      ),
-                      // Use the theme's main error color
-                      backgroundColor: Theme.of(context).colorScheme.error,
-                      // Make it "float" to match your glass UI
-                      behavior: SnackBarBehavior.floating,
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                  showSnackBar(
+                    context,
+                    "Sync failed.",
+                    type: SnackBarType.error,
                   );
                   return;
                 }

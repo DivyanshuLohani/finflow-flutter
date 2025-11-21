@@ -9,6 +9,7 @@ import '../pages/home_page.dart';
 import '../services/sync_service.dart';
 import '../services/tutorial_service.dart';
 import '../widgets/bottom_navigation.dart';
+import '../widgets/snack_bar.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -92,25 +93,7 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     final sync = context.read<SyncService>();
     final success = await sync.sync();
     if (!success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Sync failed. Please check your connection and try again.",
-            style: TextStyle(
-              // Use the theme's color for text on an error background
-              color: Theme.of(context).colorScheme.onError,
-            ),
-          ),
-          // Use the theme's main error color
-          backgroundColor: Theme.of(context).colorScheme.error,
-          // Make it "float" to match your glass UI
-          behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-      );
+      showSnackBar(context, "Sync failed.", type: SnackBarType.error);
     }
   }
 
@@ -162,18 +145,17 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           },
           child: pages[_currentIndex],
         ),
-        floatingActionButton: Showcase(
-          key: _addTransactionKey,
-          title: "Add Transactions",
-          description: "Tap this button to add a new income or expense.",
-          child: FLoatingActionAddButton(),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        // floatingActionButton: Showcase(
+        //   key: _addTransactionKey,
+        //   title: "Add Transactions",
+        //   description: "Tap this button to add a new income or expense.",
+        //   child: FLoatingActionAddButton(),
+        // ),
         bottomNavigationBar: BottomNavigation(
           currentIndex: _currentIndex,
           onTabChange: (i) => setState(() => _currentIndex = i),
-          homeTabKey: _homeTabKey,
-          settingsTabKey: _settingsTabKey,
+          // homeTabKey: _homeTabKey,
+          // settingsTabKey: _settingsTabKey,
         ),
       ),
     );

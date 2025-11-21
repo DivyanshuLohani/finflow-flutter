@@ -214,6 +214,16 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
     with _$FinTransactionDaoMixin {
   FinTransactionDao(AppDatabase db) : super(db);
 
+  DateTime get _todayStart {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, now.day);
+  }
+
+  DateTime get _monthStart {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month, 1);
+  }
+
   // Get all transactions (excluding deleted)
   Future<List<FinTransactionData>> getAllTransactions() {
     return (select(
@@ -383,29 +393,40 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
   }
 
   // Get total income for user
-  Future<double> getTotalIncome() async {
-    final query = selectOnly(finTransaction)
-      ..addColumns([finTransaction.amount.sum()])
-      ..where(
-        finTransaction.type.equals('INCOME') &
-            finTransaction.isDeleted.equals(false),
-      );
+  Future<double> getTotalIncome({DateTime? start, DateTime? end}) async {
+    final t = finTransaction;
+
+    final query = selectOnly(t)
+      ..addColumns([t.amount.sum()])
+      ..where(t.type.equals('INCOME') & t.isDeleted.equals(false));
+
+    if (start != null) {
+      query.where(t.date.isBiggerOrEqualValue(start));
+    }
+    if (end != null) {
+      query.where(t.date.isSmallerOrEqualValue(end));
+    }
 
     final result = await query.getSingleOrNull();
-    return result?.read(finTransaction.amount.sum()) ?? 0.0;
+    return result?.read(t.amount.sum()) ?? 0.0;
   }
 
-  // Get total expense for user
-  Future<double> getTotalExpense() async {
-    final query = selectOnly(finTransaction)
-      ..addColumns([finTransaction.amount.sum()])
-      ..where(
-        finTransaction.type.equals('EXPENSE') &
-            finTransaction.isDeleted.equals(false),
-      );
+  Future<double> getTotalExpense({DateTime? start, DateTime? end}) async {
+    final t = finTransaction;
+
+    final query = selectOnly(t)
+      ..addColumns([t.amount.sum()])
+      ..where(t.type.equals('EXPENSE') & t.isDeleted.equals(false));
+
+    if (start != null) {
+      query.where(t.date.isBiggerOrEqualValue(start));
+    }
+    if (end != null) {
+      query.where(t.date.isSmallerOrEqualValue(end));
+    }
 
     final result = await query.getSingleOrNull();
-    return result?.read(finTransaction.amount.sum()) ?? 0.0;
+    return result?.read(t.amount.sum()) ?? 0.0;
   }
 
   Stream<List<TransactionWithCategory>> watchAllWithCategory() {
@@ -498,14 +519,31 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Stream<({double income, double expense})> watchSummary() {
-    return watchTransactions()
-        .map((_) async {
-          final income = await getTotalIncome();
-          final expense = await getTotalExpense();
-          return (income: income, expense: expense);
-        })
-        .asyncMap((e) async => await e);
+  Stream<({double income, double expense})> watchSummaryToday() {
+    final start = _todayStart;
+    final end = start.add(const Duration(days: 1));
+    return watchSummary(start: start, end: end);
+  }
+
+  Stream<({double income, double expense})> watchSummaryMonth() {
+    final start = _monthStart;
+    final end = DateTime(start.year, start.month + 1, 1);
+    return watchSummary(start: start, end: end);
+  }
+
+  Stream<({double income, double expense})> watchSummaryAll() {
+    return watchSummary(); // no timeframe
+  }
+
+  Stream<({double income, double expense})> watchSummary({
+    DateTime? start,
+    DateTime? end,
+  }) {
+    return watchTransactions().asyncMap((_) async {
+      final income = await getTotalIncome(start: start, end: end);
+      final expense = await getTotalExpense(start: start, end: end);
+      return (income: income, expense: expense);
+    });
   }
 
   Stream<List<({String categoryName, double expense})>>
