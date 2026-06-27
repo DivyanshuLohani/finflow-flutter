@@ -257,7 +257,103 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
     String? type,
     DateTime? start,
     DateTime? end,
+    double? minAmount,
+    double? maxAmount,
+    List<String>? categories,
+    String? sortBy, // newest, oldest, high, low
   }) {
+    final ft = finTransaction;
+    final cat = category;
+
+    final query = select(ft).join([
+      innerJoin(cat, cat.id.equalsExp(ft.categoryId)),
+    ])..where(ft.isDeleted.equals(false));
+
+    // -----------------------------
+    // FILTER: TYPE
+    // -----------------------------
+    if (type != null) {
+      query.where(ft.type.equals(type));
+    }
+
+    // -----------------------------
+    // FILTER: DATE RANGE
+    // -----------------------------
+    if (start != null) {
+      query.where(ft.date.isBiggerOrEqualValue(start));
+    }
+    if (end != null) {
+      query.where(ft.date.isSmallerOrEqualValue(end));
+    }
+
+    // -----------------------------
+    // FILTER: MIN/MAX AMOUNT
+    // -----------------------------
+    if (minAmount != null) {
+      query.where(ft.amount.isBiggerOrEqualValue(minAmount));
+    }
+    if (maxAmount != null) {
+      query.where(ft.amount.isSmallerOrEqualValue(maxAmount));
+    }
+
+    // -----------------------------
+    // FILTER: SELECTED CATEGORIES
+    // -----------------------------
+    if (categories != null && categories.isNotEmpty) {
+      query.where(ft.categoryId.isIn(categories));
+    }
+
+    // -----------------------------
+    // SORTING
+    // -----------------------------
+    switch (sortBy) {
+      case "oldest":
+        query.orderBy([OrderingTerm.asc(ft.date)]);
+        break;
+
+      case "high":
+        query.orderBy([OrderingTerm.desc(ft.amount)]);
+        break;
+
+      case "low":
+        query.orderBy([OrderingTerm.asc(ft.amount)]);
+        break;
+
+      default: // newest
+        query.orderBy([OrderingTerm.desc(ft.date)]);
+    }
+
+    // -----------------------------
+    // PAGINATION
+    // -----------------------------
+    query.limit(limit, offset: offset);
+
+    // -----------------------------
+    // MAP RESULTS
+    // -----------------------------
+    return query.watch().map(
+      (rows) => rows
+          .map(
+            (row) => TransactionWithCategory(
+              tx: row.readTable(ft),
+              category: row.readTable(cat),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Future<List<TransactionWithCategory>> fetchPage({
+    required int limit,
+    required int offset,
+    String? type,
+    DateTime? start,
+    DateTime? end,
+    String? sortBy,
+    double? minAmount,
+    double? maxAmount,
+    List<String>? categories,
+  }) async {
     final ft = finTransaction;
     final cat = category;
 
@@ -268,21 +364,43 @@ class FinTransactionDao extends DatabaseAccessor<AppDatabase>
     if (type != null) query.where(ft.type.equals(type));
     if (start != null) query.where(ft.date.isBiggerOrEqualValue(start));
     if (end != null) query.where(ft.date.isSmallerOrEqualValue(end));
+    if (minAmount != null)
+      query.where(ft.amount.isBiggerOrEqualValue(minAmount));
+    if (maxAmount != null)
+      query.where(ft.amount.isSmallerOrEqualValue(maxAmount));
 
-    query
-      ..orderBy([OrderingTerm.desc(ft.date)])
-      ..limit(limit, offset: offset);
+    if (categories != null && categories.isNotEmpty) {
+      query.where(cat.id.isIn(categories));
+    }
 
-    return query.watch().map((rows) {
-      return rows
-          .map(
-            (row) => TransactionWithCategory(
-              tx: row.readTable(ft),
-              category: row.readTable(cat),
-            ),
-          )
-          .toList();
-    });
+    // Sorting
+    switch (sortBy) {
+      case "newest":
+        query.orderBy([OrderingTerm.desc(ft.date)]);
+        break;
+      case "oldest":
+        query.orderBy([OrderingTerm.asc(ft.date)]);
+        break;
+      case "high":
+        query.orderBy([OrderingTerm.desc(ft.amount)]);
+        break;
+      case "low":
+        query.orderBy([OrderingTerm.asc(ft.amount)]);
+        break;
+      default:
+        query.orderBy([OrderingTerm.desc(ft.date)]);
+    }
+
+    query.limit(limit, offset: offset);
+
+    final rows = await query.get();
+
+    return rows.map((row) {
+      return TransactionWithCategory(
+        tx: row.readTable(ft),
+        category: row.readTable(cat),
+      );
+    }).toList();
   }
 
   // Get transactions by category

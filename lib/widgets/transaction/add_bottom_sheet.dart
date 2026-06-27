@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:drift/drift.dart' as drift;
+import 'package:fin_flow/theme/category_icons.dart';
 import 'package:fin_flow/utils/currency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -528,9 +529,18 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           // This leading dot is a nice UX touch
-                          leading: CircleAvatar(
-                            backgroundColor: categoryColor,
-                            radius: 8,
+                          leading: Container(
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: categoryColor.withOpacity(0.15),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              getDummyIcon(category.name),
+                              color: categoryColor,
+                              size: 20,
+                            ),
                           ),
                           title: Text(
                             category.name,

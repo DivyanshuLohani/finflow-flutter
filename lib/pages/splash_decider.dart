@@ -22,7 +22,7 @@ class _SplashDeciderState extends State<SplashDecider> {
   }
 
   Future<void> _decideRoute() async {
-    await Future.delayed(const Duration(milliseconds: 900)); // splash timing
+    // await Future.delayed(const Duration(milliseconds: 100)); // splash timing
 
     final token = await storage.read(key: 'auth_token');
     final isPinSet = SharedAppData.getValue(context, "pin_enabled", () {

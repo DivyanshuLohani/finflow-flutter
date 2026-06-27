@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fin_flow/database/dao/daos.dart';
+import 'package:fin_flow/theme/category_icons.dart';
 import 'package:fin_flow/utils/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -43,7 +44,11 @@ class TransactionTile extends StatelessWidget {
                     color: cs.primary.withOpacity(0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.receipt_long, color: textColor, size: 20),
+                  child: Icon(
+                    getDummyIcon(transactionItem.category.name, receipt: true),
+                    color: textColor,
+                    size: 20,
+                  ),
                 ),
 
                 const SizedBox(width: 14),

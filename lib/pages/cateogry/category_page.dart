@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 import '../../database/app_database.dart';
 import '../../database/dao/daos.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/category_icons.dart';
 import '../../widgets/category/category_item.dart';
 
 // --- ADD THIS HELPER EXTENSION ---
@@ -94,29 +95,6 @@ class _CategoriesPageState extends State<CategoriesPage> {
     );
   }
 
-  // --- DUMMY DATA HELPERS ---
-  // This map provides dummy icons based on category names
-  final Map<String, IconData> _dummyIconMap = {
-    "food": Icons.fastfood_outlined,
-    "transport": Icons.directions_bus_outlined,
-    "shopping": Icons.shopping_bag_outlined,
-    "utilities": Icons.lightbulb_outline,
-    "health": Icons.medical_services_outlined,
-    "rent": Icons.house_outlined,
-    "entertainment": Icons.movie_outlined,
-    "education": Icons.school_outlined,
-  };
-
-  IconData _getDummyIcon(String name) {
-    for (var key in _dummyIconMap.keys) {
-      if (name.toLowerCase().contains(key)) {
-        return _dummyIconMap[key]!;
-      }
-    }
-    return Icons.category_outlined; // Default icon
-  }
-  // --- END DUMMY DATA ---
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -189,7 +167,7 @@ class _CategoriesPageState extends State<CategoriesPage> {
               final category = item.category;
               final color = _parseColor(category.color);
               final spent = item.spent; // REAL VALUE
-              final icon = _getDummyIcon(category.name);
+              final icon = getDummyIcon(category.name);
 
               return CategoryGridTile(
                 name: item.category.name,

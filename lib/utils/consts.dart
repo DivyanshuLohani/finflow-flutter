@@ -1,5 +1,12 @@
+import 'package:flutter/foundation.dart';
+
 class APIUrls {
-  static String baseUrl = const String.fromEnvironment('API_URL');
+  static String get baseUrl {
+    if (kDebugMode) {
+      return "http://192.168.29.63:3000/api";
+    }
+    return "https://finflow.divyanshulohani.xyz/api";
+  }
 }
 
 class NotificationChannels {

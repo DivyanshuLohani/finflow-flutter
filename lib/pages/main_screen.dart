@@ -1,5 +1,6 @@
 import 'package:fin_flow/pages/cateogry/category_page.dart';
 import 'package:fin_flow/pages/settings/settings_page.dart';
+import 'package:fin_flow/pages/sync_status_pill.dart';
 import 'package:fin_flow/pages/transactions/transaction_list.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +25,9 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   final GlobalKey _addTransactionKey = GlobalKey();
   final GlobalKey _settingsTabKey = GlobalKey();
   final TutorialService _tutorialService = TutorialService();
+  bool _isSyncing = true;
+
+  bool _dataSynced = false;
 
   @override
   void initState() {
@@ -65,7 +69,22 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     );
 
     // Optionally run first sync on entry
-    Future.microtask(_syncChanges);
+    Future.microtask(_initialSync);
+  }
+
+  Future<void> _initialSync() async {
+    setState(() => _isSyncing = true);
+
+    final sync = context.read<SyncService>();
+    final success = await sync.sync();
+
+    if (!success && mounted) {
+      showSnackBar(context, "Sync failed.", type: SnackBarType.error);
+    }
+
+    if (mounted) {
+      setState(() => _isSyncing = false);
+    }
   }
 
   @override
@@ -104,6 +123,29 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     }
   }
 
+  Widget _buildSyncOverlay() {
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: const [
+          CircularProgressIndicator(),
+          SizedBox(height: 16),
+          Text(
+            "Syncing your data…",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          ),
+          SizedBox(height: 6),
+          Text(
+            "This may take a moment",
+            style: TextStyle(fontSize: 13, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> pages = [
@@ -116,46 +158,56 @@ class MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     return WillPopScope(
       onWillPop: () async {
         if (_currentIndex == 0) {
-          // On Home → exit app
           return true;
         } else {
-          // Not on Home → go to Home instead of exiting
           setState(() => _currentIndex = 0);
           return false;
         }
       },
       child: Scaffold(
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 150),
-          transitionBuilder: (child, animation) {
-            final slideAnimation = Tween<Offset>(
-              begin: const Offset(0, 0.1),
-              end: Offset.zero,
-            ).animate(animation);
+        body: Stack(
+          children: [
+            // MAIN APP
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 150),
+              transitionBuilder: (child, animation) {
+                final slideAnimation = Tween<Offset>(
+                  begin: const Offset(0, 0.1),
+                  end: Offset.zero,
+                ).animate(animation);
 
-            final fadeAnimation = Tween<double>(
-              begin: 0.0,
-              end: 1.0,
-            ).animate(animation);
+                final fadeAnimation = Tween<double>(
+                  begin: 0.0,
+                  end: 1.0,
+                ).animate(animation);
 
-            return FadeTransition(
-              opacity: fadeAnimation,
-              child: SlideTransition(position: slideAnimation, child: child),
-            );
-          },
-          child: pages[_currentIndex],
+                return FadeTransition(
+                  opacity: fadeAnimation,
+                  child: SlideTransition(
+                    position: slideAnimation,
+                    child: child,
+                  ),
+                );
+              },
+              child: pages[_currentIndex],
+            ),
+
+            // SYNC OVERLAY
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.elasticOut,
+              left: 0,
+              right: 0,
+              bottom: _isSyncing ? 10 : -50,
+              child: SyncStatusPill(
+                isSyncing: true,
+              ),
+            )
+          ],
         ),
-        // floatingActionButton: Showcase(
-        //   key: _addTransactionKey,
-        //   title: "Add Transactions",
-        //   description: "Tap this button to add a new income or expense.",
-        //   child: FLoatingActionAddButton(),
-        // ),
         bottomNavigationBar: BottomNavigation(
           currentIndex: _currentIndex,
           onTabChange: (i) => setState(() => _currentIndex = i),
-          // homeTabKey: _homeTabKey,
-          // settingsTabKey: _settingsTabKey,
         ),
       ),
     );

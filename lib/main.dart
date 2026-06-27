@@ -1,6 +1,5 @@
 import 'package:fin_flow/database/dao/daos.dart';
 import 'package:fin_flow/pages/splash_decider.dart';
-import 'package:fin_flow/services/notification_service.dart';
 import 'package:fin_flow/services/sync_service.dart';
 import 'package:fin_flow/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -34,27 +33,27 @@ void callbackDispatcher() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   tz.initializeTimeZones();
-  final notificationService = NotificationService();
-  await notificationService.init();
-  await notificationService.scheduleDailyNotification();
+  // final notificationService = NotificationService();
+  // await notificationService.init();
+  // await notificationService.scheduleDailyNotification();
 
   final db = AppDatabase(); // CHANGE THIS:
   await GoogleSignIn.instance.initialize(
     serverClientId:
         '705509431053-9rkafqemqdr37dq6q7101tb9ju7vhok9.apps.googleusercontent.com',
   );
-  Workmanager().initialize(callbackDispatcher);
-  Workmanager().registerPeriodicTask(
-    "1",
-    "sync",
-    frequency: const Duration(hours: 6),
-  );
+  // Workmanager().initialize(callbackDispatcher);
+  // Workmanager().registerPeriodicTask(
+  //   "1",
+  //   "sync",
+  //   frequency: const Duration(hours: 6),
+  // );
   runApp(
     MultiProvider(
       providers: [
         Provider<AppDatabase>(create: (_) => AppDatabase()),
         Provider<AuthService>(create: (_) => AuthService()),
-        Provider<NotificationService>(create: (_) => notificationService),
+        // Provider<NotificationService>(create: (_) => notificationService),
         Provider<FinTransactionDao>(
           create: (context) => FinTransactionDao(context.read<AppDatabase>()),
         ),

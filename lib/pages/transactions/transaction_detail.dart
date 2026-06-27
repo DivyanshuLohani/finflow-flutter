@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:fin_flow/database/dao/daos.dart';
+import 'package:fin_flow/theme/category_icons.dart';
 import 'package:fin_flow/utils/currency.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -27,6 +28,9 @@ class _TransactionDetailSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isExpense = transaction.tx.type == "EXPENSE";
+    final theme = Theme.of(context);
+
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
       child: BackdropFilter(
@@ -42,6 +46,7 @@ class _TransactionDetailSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ───── Drag Handle ─────
               Center(
                 child: Container(
                   height: 4,
@@ -55,29 +60,71 @@ class _TransactionDetailSheet extends StatelessWidget {
 
               const SizedBox(height: 18),
 
+              // ───── Header ─────
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text(
-                      transaction.category.name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      overflow: TextOverflow.ellipsis,
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      getDummyIcon(transaction.category.name, receipt: true),
+                      color: isExpense ? Colors.redAccent : Colors.greenAccent,
+                      size: 26,
                     ),
                   ),
 
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 14),
 
-                  // EDIT ICON
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          transaction.category.name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isExpense
+                                ? Colors.red.withOpacity(0.18)
+                                : Colors.green.withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            isExpense ? "Expense" : "Income",
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: isExpense
+                                  ? Colors.redAccent
+                                  : Colors.greenAccent,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // EDIT
                   GestureDetector(
                     onTap: () async {
-                      Navigator.pop(context); // close detail sheet first
+                      Navigator.pop(context);
 
-                      final updated = await showDialog(
+                      await showDialog(
                         context: context,
                         barrierColor: Colors.black54,
                         builder: (_) =>
@@ -100,13 +147,11 @@ class _TransactionDetailSheet extends StatelessWidget {
 
                   const SizedBox(width: 10),
 
-                  // DELETE ICON
+                  // DELETE
                   GestureDetector(
                     onTap: () async {
                       final txDao = context.read<FinTransactionDao>();
-                      // Perform soft delete
                       await txDao.softDeleteTransaction(transaction.tx.id);
-
                       Navigator.pop(context);
                     },
                     child: Container(
@@ -125,24 +170,41 @@ class _TransactionDetailSheet extends StatelessWidget {
                 ],
               ),
 
-              const SizedBox(height: 4),
+              const SizedBox(height: 24),
 
-              Text(
-                DateFormat("d MMM yyyy, HH:mm").format(transaction.tx.date),
-                style: const TextStyle(color: Colors.white54, fontSize: 14),
+              // ───── Amount (Hero) ─────
+              Center(
+                child: Text(
+                  "${isExpense ? "-" : "+"} ${CurrencyFormatter.format(transaction.tx.amount)}",
+                  style: TextStyle(
+                    color: isExpense ? Colors.redAccent : Colors.greenAccent,
+                    fontSize: 34,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: 24),
 
+              Divider(
+                color: Colors.white.withOpacity(0.08),
+                thickness: 1,
+                height: 30,
+              ),
+
+              // ───── Info ─────
               _infoRow(
-                "Amount",
-                "${transaction.tx.type == "EXPENSE" ? "-" : "+"} ${CurrencyFormatter.format(transaction.tx.amount)}",
+                "Date",
+                DateFormat("EEE, d MMM yyyy").format(transaction.tx.date),
               ),
+
+              _infoRow("Time", DateFormat("HH:mm").format(transaction.tx.date)),
 
               if (transaction.tx.description != null &&
                   transaction.tx.description!.isNotEmpty)
                 _infoRow("Note", transaction.tx.description!),
-              const SizedBox(height: 16),
+
+              const SizedBox(height: 8),
             ],
           ),
         ),
